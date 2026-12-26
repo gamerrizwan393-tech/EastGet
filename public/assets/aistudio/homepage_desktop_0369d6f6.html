@@ -1,0 +1,393 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Tools Pro — Futuristic 3D Video Downloader &amp; Creator Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#FFBFF7',
+        'on-accent': '#3B0033',
+        'success': '#00E5A0',
+        'on-success': '#002114',
+        'error': '#FF5449',
+        'on-error': '#410002',
+        'warning': '#F59E0B',
+        'on-warning': '#1E1400',
+        'light-surface': '#FAF7FF',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-elevated': '#F3EDFF',
+        'light-on-surface': '#172033',
+        'light-on-surface-muted': '#5B5E65',
+        'light-primary': '#5B67E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5EAFF',
+        'light-on-primary-container': '#141D59',
+        'light-secondary': '#9A5FD9',
+        'light-on-secondary': '#111111',
+        'light-secondary-container': '#F6E5FF',
+        'light-on-secondary-container': '#2E0B4F',
+        'light-outline': '#D5CCE8',
+        'light-outline-variant': '#EAE3F7',
+        'dark-surface': '#080B1A',
+        'dark-surface-card': '#151A35',
+        'dark-surface-elevated': '#1E2448',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#B8B6D1',
+        'dark-primary': '#6FDDFC',
+        'dark-on-primary': '#001E2C',
+        'dark-primary-container': '#1E2A5E',
+        'dark-on-primary-container': '#D6F6FF',
+        'dark-secondary': '#B584E8',
+        'dark-on-secondary': '#1B0036',
+        'dark-secondary-container': '#361C5E',
+        'dark-on-secondary-container': '#F3E5FF',
+        'dark-outline': '#342E54',
+        'dark-outline-variant': '#221E3B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+  <script>
+    function toggleTheme() {
+      var html = document.documentElement;
+      var isDark = html.classList.toggle('dark');
+      try { localStorage.setItem('ctp-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+    try {
+      if (localStorage.getItem('ctp-theme') === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="min-h-[1024px] bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top 720x300 Advertisement Space -->
+    <div class="w-full py-gutter-md px-page-margin border-b border-light-outline-variant dark:border-dark-outline bg-light-surface-elevated/60 dark:bg-dark-surface-card/40">
+      <div class="max-w-7xl mx-auto flex flex-col items-center gap-gutter-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-muted dark:text-dark-on-surface-muted">Advertisement · 720×300</span>
+        <div class="w-full max-w-[720px] min-h-[120px] lg:h-[300px] rounded-lg border border-dashed border-light-outline dark:border-dark-outline bg-light-surface-card/70 dark:bg-dark-surface-card/70 backdrop-blur-md flex flex-col items-center justify-center gap-gutter-sm p-gutter-lg text-center shadow-inner">
+          <span class="material-symbols-outlined text-headline-lg text-light-primary dark:text-dark-primary">campaign</span>
+          <p data-design-text-token="title-lg" class="font-title text-title-lg">Top Leaderboard Ad Placement (720×300)</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Managed via Super Admin · Advertisement Management</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Bar (Shared Shell) -->
+    <header class="sticky top-0 z-40 w-full bg-light-surface-card/85 dark:bg-dark-surface-card/80 backdrop-blur-xl border-b border-light-outline-variant dark:border-dark-outline">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <!-- 3D Website Logo -->
+        <a href="#home" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary shadow-lg flex items-center justify-center text-light-on-primary dark:text-dark-surface">
+            <span class="material-symbols-outlined text-headline-md">deployed_code</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg leading-none">Creator Tools Pro</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary">3D Studio Suite</span>
+          </div>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#home" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary dark:text-dark-primary">Home</a>
+          <a href="#downloader" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Downloader</a>
+          <a href="#tools" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Creator Tools</a>
+          <a href="#history" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">History</a>
+          <a href="#profile" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Profile</a>
+        </nav>
+
+        <!-- Auth & Theme Switch -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="#login" class="hidden sm:inline-flex px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Login</span>
+          </a>
+          <a href="#signup" class="px-gutter-md py-gutter-sm rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface shadow-md hover:-translate-y-0.5 transition-transform duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Signup</span>
+          </a>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="toggleTheme()" aria-label="Toggle dark and light mode" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg">contrast</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content + Desktop Sidebar Layout -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-page-margin py-gutter-xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left/Main 9 Columns -->
+        <div class="lg:col-span-9 flex flex-col gap-section">
+
+          <!-- Hero Section with 3D Heading, 3D Floating Illustration & URL Input -->
+          <section class="relative rounded-xl p-gutter-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline shadow-2xl overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-center">
+              <div class="md:col-span-7 flex flex-col gap-gutter-lg">
+                <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                  <span class="material-symbols-outlined text-label-lg">verified_user</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Authorized Media Engine · Up to 8K HDR</span>
+                </div>
+                <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-balance">
+                  Download &amp; Craft Media in Futuristic 3D
+                </h1>
+                <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-prose text-pretty">
+                  Paste any authorized video link from YouTube, Facebook, TikTok, or Instagram, or launch 12 studio-grade creator tools in one workspace.
+                </p>
+
+                <!-- 3D Platform Icons Row -->
+                <div class="flex flex-wrap items-center gap-gutter-md">
+                  <button type="button" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline hover:border-accent shadow-md transition-colors duration-state-change">
+                    <span class="w-7 h-7 rounded-sm bg-error text-on-error flex items-center justify-center shadow-sm">
+                      <span class="material-symbols-outlined text-title-lg">smart_display</span>
+                    </span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">YouTube</span>
+                  </button>
+                  <button type="button" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline hover:border-light-primary dark:hover:border-dark-primary shadow-md transition-colors duration-state-change">
+                    <span class="w-7 h-7 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shadow-sm">
+                      <span class="material-symbols-outlined text-title-lg">public</span>
+                    </span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Facebook</span>
+                  </button>
+                  <button type="button" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline hover:border-light-secondary dark:hover:border-dark-secondary shadow-md transition-colors duration-state-change">
+                    <span class="w-7 h-7 rounded-sm bg-light-secondary dark:bg-dark-secondary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shadow-sm">
+                      <span class="material-symbols-outlined text-title-lg">music_video</span>
+                    </span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">TikTok</span>
+                  </button>
+                  <button type="button" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline hover:border-accent shadow-md transition-colors duration-state-change">
+                    <span class="w-7 h-7 rounded-sm bg-accent text-on-accent flex items-center justify-center shadow-sm">
+                      <span class="material-symbols-outlined text-title-lg">photo_camera</span>
+                    </span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Instagram</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3D Floating Video Download Illustration -->
+              <div class="md:col-span-5">
+                <div class="rounded-lg overflow-hidden border border-light-outline-variant dark:border-dark-outline shadow-2xl">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrB09-mpTft0HDGfy2pbjhkmMj6I61YCU_Wme_u91y0RS1pJ2tJAaH5lTsLOnHUBtPCWyjxFiPrr7Fm8DrJu7pDWNMqjGq-klqnVvhwgWQYyRvJohzID_9nKATKYvPrv9qwmEHOkILxFHmGEL6NAQhWvt558NsGCX8D5z8qBRvo326NUijAWWx9d2ecfq1JaFzClMwWGnifeb-VWcGXbp2qc-MsBeqSuAvsY6mPTGJ1vXrF1x8H__pHoyJxJ9g" alt="3D floating futuristic video download orb and play interface" class="w-full h-64 object-cover">
+                </div>
+              </div>
+            </div>
+
+            <!-- Large Video URL Input Bar -->
+            <div class="mt-gutter-xl p-gutter-md rounded-lg bg-light-surface-elevated dark:bg-dark-surface border border-light-primary/40 dark:border-dark-primary/50 shadow-lg">
+              <div class="flex flex-col md:flex-row items-stretch md:items-center gap-gutter-sm">
+                <div class="relative flex-1 flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-light-primary dark:text-dark-primary">link</span>
+                  <input id="hero-url-input" type="url" value="https://www.youtube.com/watch?v=ctp-8k-studio-demo" placeholder="Paste authorized YouTube, Facebook, TikTok, or Instagram link..." class="w-full pl-10 pr-gutter-md py-gutter-md rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-2 focus:ring-light-primary/30 dark:focus:ring-dark-primary/30 outline-none">
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <button type="button" onclick="document.getElementById(&#39;hero-url-input&#39;).value=&#39;https://www.youtube.com/watch?v=ctp-8k-studio-demo&#39;" class="px-gutter-md py-gutter-md rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Paste</span>
+                  </button>
+                  <button type="button" onclick="document.getElementById(&#39;hero-url-input&#39;).value=&#39;&#39;" class="px-gutter-md py-gutter-md rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-error transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Clear</span>
+                  </button>
+                  <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface shadow-lg hover:-translate-y-0.5 transition-transform duration-state-change">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Download</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Advertisement Below Downloader -->
+          <div class="w-full p-gutter-md rounded-lg border border-dashed border-light-outline dark:border-dark-outline bg-light-surface-card/60 dark:bg-dark-surface-card/50 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-headline-md text-accent">ads_click</span>
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Advertisement · Below Downloader</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md">Sponsored Creator Cloud Storage — 2 TB NVMe Sync for 4K Editors</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated font-label text-label-sm">Ad</span>
+          </div>
+
+          <!-- Creator Tools Highlight Grid -->
+          <section id="tools" class="flex flex-col gap-gutter-lg">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div>
+                <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg">3D Creator Tools Suite</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Convert, compress, resize, and enhance videos &amp; images instantly.</p>
+              </div>
+              <a href="#all-tools" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline hover:border-light-primary dark:hover:border-dark-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">View All 12 Tools</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+              <a href="#video-mp3" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline hover:border-light-primary dark:hover:border-dark-primary shadow-xl hover:-translate-y-1 transition-transform duration-state-change flex flex-col gap-gutter-sm">
+                <div class="w-12 h-12 rounded-md bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-center text-light-on-primary-container dark:text-dark-on-primary-container">
+                  <span class="material-symbols-outlined text-headline-md">music_note</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg">Video to MP3</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Extract crisp 320kbps audio tracks from MP4, MKV, or WebM clips.</p>
+              </a>
+
+              <a href="#video-compressor" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline hover:border-light-secondary dark:hover:border-dark-secondary shadow-xl hover:-translate-y-1 transition-transform duration-state-change flex flex-col gap-gutter-sm">
+                <div class="w-12 h-12 rounded-md bg-light-secondary-container dark:bg-dark-secondary-container flex items-center justify-center text-light-on-secondary-container dark:text-dark-on-secondary-container">
+                  <span class="material-symbols-outlined text-headline-md">compress</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg">Video Compressor</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Shrink 4K footage up to 80% while preserving crisp visual bitrate.</p>
+              </a>
+
+              <a href="#bg-remover" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline hover:border-accent shadow-xl hover:-translate-y-1 transition-transform duration-state-change flex flex-col gap-gutter-sm">
+                <div class="w-12 h-12 rounded-md bg-accent/20 flex items-center justify-center text-accent">
+                  <span class="material-symbols-outlined text-headline-md">auto_fix_high</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg">Background Remover</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Isolate subjects cleanly with transparent PNG export in one click.</p>
+              </a>
+            </div>
+          </section>
+
+          <!-- Advertisement Between Tool Sections -->
+          <div class="w-full p-gutter-lg rounded-lg border border-dashed border-light-outline dark:border-dark-outline bg-light-surface-card/60 dark:bg-dark-surface-card/50 flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Advertisement · Between Tool Sections</span>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg">Native Tool Banner Placement (Responsive)</p>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated font-label text-label-sm">Sponsored</span>
+          </div>
+
+          <!-- Image & Document Tools Row -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <a href="#thumbnail-maker" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline hover:border-light-primary dark:hover:border-dark-primary shadow-xl flex flex-col gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-light-primary dark:text-dark-primary">wallpaper</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg">Thumbnail Maker</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Design high-CTR 16:9 video covers with 3D typography presets.</p>
+            </a>
+            <a href="#video-gif" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline hover:border-light-secondary dark:hover:border-dark-secondary shadow-xl flex flex-col gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-light-secondary dark:text-dark-secondary">gif_box</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg">Video to GIF</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Turn highlight clips into looping 60fps GIFs with custom frame rates.</p>
+            </a>
+            <a href="#image-pdf" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline hover:border-success shadow-xl flex flex-col gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-success">picture_as_pdf</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg">Image to PDF</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Merge PNG, JPG, and WebP assets into print-ready PDF decks.</p>
+            </a>
+          </section>
+        </div>
+
+        <!-- Desktop Sidebar (3 Columns) -->
+        <aside class="lg:col-span-3 flex flex-col gap-gutter-lg">
+          <div class="p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-dashed border-light-outline dark:border-dark-outline flex flex-col items-center text-center gap-gutter-md min-h-[340px] justify-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Advertisement · Desktop Sidebar</span>
+            <span class="material-symbols-outlined text-display-lg text-light-secondary dark:text-dark-secondary">ad_units</span>
+            <p data-design-text-token="title-lg" class="font-title text-title-lg">Sidebar Skyscraper (300×600)</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Always clearly labeled and toggleable in Admin Ad Settings.</p>
+          </div>
+
+          <div class="p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg">Live Platform Status</h3>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md">YouTube 8K</span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-success text-on-success font-label text-label-sm">Online</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md">TikTok HD</span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-success text-on-success font-label text-label-sm">Online</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md">Instagram Reels</span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-success text-on-success font-label text-label-sm">Online</span>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+
+    <!-- Footer Advertisement + Site Footer -->
+    <footer class="mt-section border-t border-light-outline-variant dark:border-dark-outline bg-light-surface-card/80 dark:bg-dark-surface-card/70 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="w-full p-gutter-md rounded-lg border border-dashed border-light-outline dark:border-dark-outline flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Advertisement · Footer Banner</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">728×90 Footer Slot</span>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">© 2026 Creator Tools Pro. Authorized Media Downloads Only.</p>
+          <div class="flex items-center gap-gutter-lg">
+            <a href="#faq" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-primary dark:hover:text-dark-primary">FAQ</a>
+            <a href="#privacy" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-primary dark:hover:text-dark-primary">Privacy Policy</a>
+            <a href="#terms" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-primary dark:hover:text-dark-primary">Terms of Service</a>
+            <a href="#contact" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-primary dark:hover:text-dark-primary">Contact</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

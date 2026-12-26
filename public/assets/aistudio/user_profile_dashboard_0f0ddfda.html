@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile &amp; Dashboard — Creator Tools Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#FFBFF7',
+        'on-accent': '#3B0033',
+        'success': '#00E5A0',
+        'on-success': '#002114',
+        'error': '#FF5449',
+        'on-error': '#410002',
+        'warning': '#F59E0B',
+        'on-warning': '#1E1400',
+        'light-surface': '#FAF7FF',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-elevated': '#F3EDFF',
+        'light-on-surface': '#172033',
+        'light-on-surface-muted': '#5B5E65',
+        'light-primary': '#5B67E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5EAFF',
+        'light-on-primary-container': '#141D59',
+        'light-secondary': '#9A5FD9',
+        'light-on-secondary': '#111111',
+        'light-secondary-container': '#F6E5FF',
+        'light-on-secondary-container': '#2E0B4F',
+        'light-outline': '#D5CCE8',
+        'light-outline-variant': '#EAE3F7',
+        'dark-surface': '#080B1A',
+        'dark-surface-card': '#151A35',
+        'dark-surface-elevated': '#1E2448',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#B8B6D1',
+        'dark-primary': '#6FDDFC',
+        'dark-on-primary': '#001E2C',
+        'dark-primary-container': '#1E2A5E',
+        'dark-on-primary-container': '#D6F6FF',
+        'dark-secondary': '#B584E8',
+        'dark-on-secondary': '#1B0036',
+        'dark-secondary-container': '#361C5E',
+        'dark-on-secondary-container': '#F3E5FF',
+        'dark-outline': '#342E54',
+        'dark-outline-variant': '#221E3B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+  <script>
+    function toggleTheme() { document.documentElement.classList.toggle('dark'); }
+  </script>
+</head>
+<body class="min-h-[1024px] bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Nav -->
+    <header class="sticky top-0 z-40 w-full bg-light-surface-card/85 dark:bg-dark-surface-card/80 backdrop-blur-xl border-b border-light-outline-variant dark:border-dark-outline">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="#home" class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary flex items-center justify-center text-light-on-primary dark:text-dark-surface">
+            <span class="material-symbols-outlined text-headline-md">deployed_code</span>
+          </div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg">Creator Tools Pro</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-success text-on-success font-label text-label-sm">Verified Creator</span>
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle theme" class="w-10 h-10 rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg">contrast</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Social-Style 3D Profile Header -->
+      <section class="rounded-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline shadow-2xl overflow-hidden">
+        <!-- Cover Banner -->
+        <div class="relative h-56 w-full">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBwKS8Worpj9MqagqbOdwHC4GO5-UjxF_ZXfxoOROaoMmbtqgM5NI6PhdbCywoebwTAe1Vk1OOGg3wtXLi33RPbEcST2ZUBKx7QsEfQqK8QnrnPmfeR-UHS_41504yvpsSXgo-aLNMoAYAAMEh9PnXiuOWYVfXwzEFlALRg6AzQyrT6PDh59BPpVtYgjetokr0Z7SChE_LZxwLFsi3eGHOEwbsczLJ3SILbVZIgODKWbY5OOJu3eJKXw" alt="3D futuristic glassmorphic cover banner" class="w-full h-full object-cover">
+          <button type="button" class="absolute top-4 right-4 px-gutter-md py-gutter-sm rounded-md bg-dark-surface/80 text-dark-on-surface backdrop-blur-md border border-dark-outline flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-lg">photo_camera</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Change Cover Photo</span>
+          </button>
+        </div>
+
+        <!-- Avatar + Identity Info -->
+        <div class="px-gutter-xl pb-gutter-xl pt-gutter-md flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg -mt-12 relative">
+          <div class="flex flex-col sm:flex-row sm:items-end gap-gutter-lg">
+            <div class="relative shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCd2WKtc145nntDHhxoBhdoJ03ETXkTSSGR6Csim-GPN8sYUNJu2o73k7jH8U9c4QM7_Dx4nR6x5HWupJX39FW3aGyv-xUQVbsSu0tlZnVmtQcobSRhV3TEBJmPvQvEmUy4_nCm8mKzTD6ohfPXadRAwZUOesTLVazq3d_MQ4J0VgRlx3dQUp-G7BhGsG2mMskhXFwF64WzSyd8TleUaWXbj3xmdnARuwr-d7lna5AXRBwvoiFi_WfNmd-X" alt="Maya Lin 3D Avatar" class="w-28 h-28 rounded-full object-cover border-4 border-light-surface-card dark:border-dark-surface-card shadow-xl">
+              <button type="button" aria-label="Upload profile picture" class="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shadow-md">
+                <span class="material-symbols-outlined text-title-lg">edit</span>
+              </button>
+            </div>
+            <div class="flex flex-col gap-gutter-xs pt-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg">Maya Lin</h1>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-label-sm">ID: CTP-90421</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-success text-on-success font-label text-label-sm">Active Pro</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">@mayalin_3d · maya.lin@studio.io · Joined Jan 14, 2024</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md max-w-prose">3D motion designer &amp; 4K video editor crafting futuristic social reels and thumbnails.</p>
+            </div>
+          </div>
+
+          <button type="button" class="px-gutter-lg py-gutter-md rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface shadow-lg shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Edit Profile</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5 Profile Statistics Cards -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md">
+        <div class="p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline">
+          <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Total Downloads</span>
+          <p class="font-headline text-headline-lg tabular-nums mt-gutter-xs">1,284</p>
+        </div>
+        <div class="p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline">
+          <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Total Conversions</span>
+          <p class="font-headline text-headline-lg tabular-nums mt-gutter-xs">438</p>
+        </div>
+        <div class="p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline">
+          <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Favorite Tools</span>
+          <p class="font-headline text-headline-lg tabular-nums mt-gutter-xs">6</p>
+        </div>
+        <div class="p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline">
+          <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Saved Items</span>
+          <p class="font-headline text-headline-lg tabular-nums mt-gutter-xs">92</p>
+        </div>
+        <div class="p-gutter-lg rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline">
+          <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Account Age</span>
+          <p class="font-headline text-headline-lg tabular-nums mt-gutter-xs">2.9 yrs</p>
+        </div>
+      </section>
+
+      <!-- Profile Sections Sidebar + Overview Content -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+        <aside class="lg:col-span-4 p-gutter-lg rounded-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline flex flex-col gap-gutter-xs">
+          <a href="#overview" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="font-label text-label-lg">Overview</span>
+          </a>
+          <a href="#history" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span class="material-symbols-outlined text-light-primary dark:text-dark-primary">history</span>
+            <span class="font-label text-label-lg">Download History</span>
+          </a>
+          <a href="#favorites" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span class="material-symbols-outlined text-accent">favorite</span>
+            <span class="font-label text-label-lg">Favorites</span>
+          </a>
+          <a href="#saved" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span class="material-symbols-outlined text-light-secondary dark:text-dark-secondary">bookmark</span>
+            <span class="font-label text-label-lg">Saved Items</span>
+          </a>
+          <a href="#account" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span class="material-symbols-outlined">manage_accounts</span>
+            <span class="font-label text-label-lg">Account Settings</span>
+          </a>
+          <a href="#security" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span class="material-symbols-outlined text-success">shield</span>
+            <span class="font-label text-label-lg">Security Settings</span>
+          </a>
+          <a href="#notifications" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span class="material-symbols-outlined">notifications</span>
+            <span class="font-label text-label-lg">Notifications</span>
+          </a>
+          <a href="#appearance" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span class="material-symbols-outlined">palette</span>
+            <span class="font-label text-label-lg">Appearance</span>
+          </a>
+          <a href="#password" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated">
+            <span class="material-symbols-outlined">key</span>
+            <span class="font-label text-label-lg">Change Password</span>
+          </a>
+          <div class="my-gutter-xs border-t border-light-outline-variant dark:border-dark-outline"></div>
+          <a href="#delete" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-error hover:bg-error/10">
+            <span class="material-symbols-outlined">delete_forever</span>
+            <span class="font-label text-label-lg">Delete Account</span>
+          </a>
+          <a href="#logout" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            <span class="material-symbols-outlined">logout</span>
+            <span class="font-label text-label-lg">Logout</span>
+          </a>
+        </aside>
+
+        <section class="lg:col-span-8 p-gutter-xl rounded-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline flex flex-col gap-gutter-lg">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Recent Activity Overview</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="p-gutter-md rounded-lg bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEvONZhY4lqiph2plY7tL_ZhRv8TV0_Evz5kOfx7-8AvrEOLSee8JGhLtS3yeLmid1hE6S3kuVZS3cFPPLVNHA7F2yuf4qRXObNnNTLK4LYTe4p7YbZMWEvA6OCXo0vtnos22Pj8nxNaYCZ7qY2dOOH2Tr6YmDTza5ceKiN67IHqbLLV8Q9TpMgb7PDmhYOK15mQ6FP7oWCX341Qt4_eDk5VP8XXtx3EhXM3amzLDVBPmPBvgFIBz6znoWrgGVfw" alt="Neo Tokyo 8K" class="w-20 h-14 rounded-sm object-cover">
+              <div>
+                <p class="font-title text-title-lg">Neo Tokyo 2099 (8K)</p>
+                <p class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">YouTube · 1.84 GB · Today</p>
+              </div>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBdDykP6bLOp52APwnXjPOPJ3U5MSXO-8UW1m4knoD-JifYG3DCn6p6FtxjPVOPjN0e1AiLCkdBbKDuAQhXB2FwO_RHd52Ri6HLIsMXjBu-T-dOqoiR6LMPVKw4_HT1bRm92P9eTmr6lTFYV7QiVWGwclqasSiifVAE3iIq9HtBJKzpF8BaQ1cO1YLFJTpto3pnMA9e1Fo1Lle75Whr4DlVdC93V8KJUPy3EY-xAb9trCH_lZCrUeKzq1D14Q" alt="Studio Reel" class="w-20 h-14 rounded-sm object-cover">
+              <div>
+                <p class="font-title text-title-lg">studio_reel_4k.mp4</p>
+                <p class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Compressed -72% · Yesterday</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+
+</body></html>

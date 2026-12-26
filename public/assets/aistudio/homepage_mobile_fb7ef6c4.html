@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Tools Pro — Mobile Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#FFBFF7',
+        'on-accent': '#3B0033',
+        'success': '#00E5A0',
+        'on-success': '#002114',
+        'error': '#FF5449',
+        'on-error': '#410002',
+        'warning': '#F59E0B',
+        'on-warning': '#1E1400',
+        'light-surface': '#FAF7FF',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-elevated': '#F3EDFF',
+        'light-on-surface': '#172033',
+        'light-on-surface-muted': '#5B5E65',
+        'light-primary': '#5B67E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5EAFF',
+        'light-on-primary-container': '#141D59',
+        'light-secondary': '#9A5FD9',
+        'light-on-secondary': '#111111',
+        'light-secondary-container': '#F6E5FF',
+        'light-on-secondary-container': '#2E0B4F',
+        'light-outline': '#D5CCE8',
+        'light-outline-variant': '#EAE3F7',
+        'dark-surface': '#080B1A',
+        'dark-surface-card': '#151A35',
+        'dark-surface-elevated': '#1E2448',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#B8B6D1',
+        'dark-primary': '#6FDDFC',
+        'dark-on-primary': '#001E2C',
+        'dark-primary-container': '#1E2A5E',
+        'dark-on-primary-container': '#D6F6FF',
+        'dark-secondary': '#B584E8',
+        'dark-on-secondary': '#1B0036',
+        'dark-secondary-container': '#361C5E',
+        'dark-on-secondary-container': '#F3E5FF',
+        'dark-outline': '#342E54',
+        'dark-outline-variant': '#221E3B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+  <script>
+    function toggleTheme() {
+      var html = document.documentElement;
+      var isDark = html.classList.toggle('dark');
+      try { localStorage.setItem('ctp-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+  </script>
+</head>
+<body class="min-h-[884px] bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Bar -->
+    <header class="sticky top-0 z-40 px-gutter-md py-gutter-md bg-light-surface-card/85 dark:bg-dark-surface-card/85 backdrop-blur-xl border-b border-light-outline-variant dark:border-dark-outline flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-gradient-to-br from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary flex items-center justify-center text-light-on-primary dark:text-dark-surface shadow-md">
+          <span class="material-symbols-outlined text-title-lg">deployed_code</span>
+        </div>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg">Creator Tools Pro</span>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <a href="#login" class="px-gutter-sm py-gutter-xs rounded-md bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Login</span>
+        </a>
+        <button type="button" onclick="toggleTheme()" aria-label="Toggle theme" class="w-9 h-9 rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg">contrast</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Top Advertisement -->
+    <div class="px-gutter-md pt-gutter-md">
+      <div class="w-full p-gutter-sm rounded-md border border-dashed border-light-outline dark:border-dark-outline bg-light-surface-card/70 dark:bg-dark-surface-card/60 text-center flex flex-col items-center gap-gutter-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Advertisement · Mobile 320×100</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md">Sponsored Studio Cloud · Fast 4K Sync</p>
+      </div>
+    </div>
+
+    <!-- Mobile Hero & Downloader -->
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="p-gutter-lg rounded-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline shadow-xl flex flex-col gap-gutter-md">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-balance">
+          3D Video Downloader &amp; Studio
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-balance">
+          Authorized downloads up to 8K MP4 or 320kbps MP3.
+        </p>
+
+        <div class="rounded-lg overflow-hidden border border-light-outline-variant dark:border-dark-outline">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB09-mpTft0HDGfy2pbjhkmMj6I61YCU_Wme_u91y0RS1pJ2tJAaH5lTsLOnHUBtPCWyjxFiPrr7Fm8DrJu7pDWNMqjGq-klqnVvhwgWQYyRvJohzID_9nKATKYvPrv9qwmEHOkILxFHmGEL6NAQhWvt558NsGCX8D5z8qBRvo326NUijAWWx9d2ecfq1JaFzClMwWGnifeb-VWcGXbp2qc-MsBeqSuAvsY6mPTGJ1vXrF1x8H__pHoyJxJ9g" alt="3D floating video download illustration" class="w-full h-44 object-cover">
+        </div>
+
+        <!-- 4 Platform Pills -->
+        <div class="grid grid-cols-4 gap-gutter-sm">
+          <button type="button" class="p-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-error">smart_display</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">YT</span>
+          </button>
+          <button type="button" class="p-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-light-primary dark:text-dark-primary">public</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">FB</span>
+          </button>
+          <button type="button" class="p-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-light-secondary dark:text-dark-secondary">music_video</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">TikTok</span>
+          </button>
+          <button type="button" class="p-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-accent">photo_camera</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">IG</span>
+          </button>
+        </div>
+
+        <!-- URL Input & Buttons -->
+        <div class="flex flex-col gap-gutter-sm">
+          <input type="url" placeholder="Paste video URL here..." class="w-full px-gutter-md py-gutter-md rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" class="py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Paste</span>
+            </button>
+            <button type="button" class="py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Clear</span>
+            </button>
+          </div>
+          <button type="button" class="w-full py-gutter-md rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface shadow-lg flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg">download</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Download Video</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Mobile Quick Tools -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Creator Tools</h2>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <a href="#video-mp3" class="p-gutter-md rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline flex flex-col gap-gutter-xs">
+            <span class="material-symbols-outlined text-headline-md text-light-primary dark:text-dark-primary">music_note</span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg">Video to MP3</span>
+          </a>
+          <a href="#bg-remover" class="p-gutter-md rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline flex flex-col gap-gutter-xs">
+            <span class="material-symbols-outlined text-headline-md text-accent">auto_fix_high</span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg">BG Remover</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Mobile Bottom Navigation -->
+    <nav aria-label="Mobile Bottom Navigation" class="fixed bottom-0 inset-x-0 z-50 bg-light-surface-card/95 dark:bg-dark-surface-card/95 backdrop-blur-xl border-t border-light-outline-variant dark:border-dark-outline px-gutter-md py-gutter-sm grid grid-cols-4 gap-gutter-xs">
+      <a href="#home" class="flex flex-col items-center gap-gutter-xs text-light-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined text-headline-md">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="#tools" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <span class="material-symbols-outlined text-headline-md">build</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Tools</span>
+      </a>
+      <a href="#history" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <span class="material-symbols-outlined text-headline-md">history</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">History</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <span class="material-symbols-outlined text-headline-md">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

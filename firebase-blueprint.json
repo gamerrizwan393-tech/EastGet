@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized EasyGet administrator role assignment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["Super Admin", "Admin", "Moderator"] },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "grantedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private EasyGet user profile with PII isolated to owner and admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_.\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "avatarUrl": { "type": "string", "maxLength": 1024 },
+        "coverUrl": { "type": "string", "maxLength": 1024 },
+        "joinDate": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["Super Admin", "Admin", "Moderator", "User"] },
+        "status": { "type": "string", "enum": ["Active", "Suspended", "Banned"] },
+        "downloadsCount": { "type": "number" },
+        "conversionsCount": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "favoriteToolIds": { "type": "array" },
+        "notifications": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "username", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "DownloadItem": {
+      "title": "DownloadItem",
+      "description": "Individual download history record scoped under a user subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "platform": { "type": "string", "enum": ["youtube", "facebook", "tiktok", "instagram"] },
+        "originalUrl": { "type": "string", "maxLength": 1024 },
+        "thumbnail": { "type": "string", "maxLength": 1024 },
+        "duration": { "type": "string", "maxLength": 32 },
+        "quality": { "type": "string", "maxLength": 32 },
+        "format": { "type": "string", "enum": ["MP4", "MP3"] },
+        "fileSize": { "type": "string", "maxLength": 32 },
+        "dateTime": { "type": "string", "maxLength": 40 },
+        "favorite": { "type": "boolean" },
+        "saved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "platform", "originalUrl", "quality", "format", "favorite", "saved", "createdAt"]
+    },
+    "WebsiteConfig": {
+      "title": "WebsiteConfig",
+      "description": "Publicly readable website branding, hero, footer, SEO, and maintenance settings.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 140 },
+        "logoUrl": { "type": "string", "maxLength": 1024 },
+        "faviconUrl": { "type": "string", "maxLength": 1024 },
+        "heroHeading": { "type": "string", "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "maxLength": 400 },
+        "footerText": { "type": "string", "maxLength": 240 },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "tagline", "maintenanceMode", "updatedAt"]
+    },
+    "ThemeConfig": {
+      "title": "ThemeConfig",
+      "description": "Publicly readable pastel-neon theme configuration managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "defaultMode": { "type": "string", "enum": ["dark", "light"] },
+        "pastelPink": { "type": "string", "maxLength": 16 },
+        "neonPink": { "type": "string", "maxLength": 16 },
+        "purple": { "type": "string", "maxLength": 16 },
+        "periwinkle": { "type": "string", "maxLength": 16 },
+        "cyan": { "type": "string", "maxLength": 16 },
+        "buttonRadius": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultMode", "pastelPink", "cyan", "updatedAt"]
+    },
+    "AdSlot": {
+      "title": "AdSlot",
+      "description": "Advertisement placement configuration manageable by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "placement": { "type": "string", "maxLength": 40 },
+        "device": { "type": "string", "enum": ["all", "desktop", "mobile"] },
+        "enabled": { "type": "boolean" },
+        "headline": { "type": "string", "maxLength": 160 },
+        "customCode": { "type": "string", "maxLength": 4000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "placement", "device", "enabled", "updatedAt"]
+    },
+    "CreatorToolConfig": {
+      "title": "CreatorToolConfig",
+      "description": "Creator tool catalog configuration managed by admins.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "enum": ["video", "image", "document"] },
+        "enabled": { "type": "boolean" },
+        "order": { "type": "number" },
+        "usesCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "category", "enabled", "order", "updatedAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Downloader platform availability and limits.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "enabled": { "type": "boolean" },
+        "dailyLimit": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "enabled", "dailyLimit", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Support message submitted from the public Contact page.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role documents used by security rules RBAC checks."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents (PII isolated to owner and admins)."
+    },
+    "/users/{userId}/downloads/{downloadId}": {
+      "schema": { "$ref": "#/entities/DownloadItem" },
+      "description": "Per-user download history subcollection."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/WebsiteConfig" },
+      "description": "Publicly readable website, theme, and content configuration docs; admin-only writes."
+    },
+    "/ads/{adId}": {
+      "schema": { "$ref": "#/entities/AdSlot" },
+      "description": "Publicly readable ad placement docs; admin-only writes."
+    },
+    "/tools/{toolId}": {
+      "schema": { "$ref": "#/entities/CreatorToolConfig" },
+      "description": "Publicly readable creator tool catalog docs; admin-only writes."
+    },
+    "/platforms/{platformId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Publicly readable downloader platform configs; admin-only writes."
+    },
+    "/systemConfig/{configId}": {
+      "schema": "object",
+      "description": "Admin-only system settings, logs, and role permissions."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Write-only public support messages readable only by admins."
+    }
+  }
+}

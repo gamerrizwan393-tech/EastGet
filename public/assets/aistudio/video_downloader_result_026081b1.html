@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Downloader &amp; Result — Creator Tools Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#FFBFF7',
+        'on-accent': '#3B0033',
+        'success': '#00E5A0',
+        'on-success': '#002114',
+        'error': '#FF5449',
+        'on-error': '#410002',
+        'warning': '#F59E0B',
+        'on-warning': '#1E1400',
+        'light-surface': '#FAF7FF',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-elevated': '#F3EDFF',
+        'light-on-surface': '#172033',
+        'light-on-surface-muted': '#5B5E65',
+        'light-primary': '#5B67E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5EAFF',
+        'light-on-primary-container': '#141D59',
+        'light-secondary': '#9A5FD9',
+        'light-on-secondary': '#111111',
+        'light-secondary-container': '#F6E5FF',
+        'light-on-secondary-container': '#2E0B4F',
+        'light-outline': '#D5CCE8',
+        'light-outline-variant': '#EAE3F7',
+        'dark-surface': '#080B1A',
+        'dark-surface-card': '#151A35',
+        'dark-surface-elevated': '#1E2448',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#B8B6D1',
+        'dark-primary': '#6FDDFC',
+        'dark-on-primary': '#001E2C',
+        'dark-primary-container': '#1E2A5E',
+        'dark-on-primary-container': '#D6F6FF',
+        'dark-secondary': '#B584E8',
+        'dark-on-secondary': '#1B0036',
+        'dark-secondary-container': '#361C5E',
+        'dark-on-secondary-container': '#F3E5FF',
+        'dark-outline': '#342E54',
+        'dark-outline-variant': '#221E3B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+  <script>
+    function toggleTheme() {
+      var html = document.documentElement;
+      html.classList.toggle('dark');
+    }
+    function setResultState(state) {
+      ['result-ready', 'result-success', 'result-loading', 'result-error'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.hidden = (id !== state);
+      });
+    }
+  </script>
+</head>
+<body class="min-h-[1024px] bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Public Navigation Header -->
+    <header class="sticky top-0 z-40 w-full bg-light-surface-card/85 dark:bg-dark-surface-card/80 backdrop-blur-xl border-b border-light-outline-variant dark:border-dark-outline">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="#home" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary shadow-lg flex items-center justify-center text-light-on-primary dark:text-dark-surface">
+            <span class="material-symbols-outlined text-headline-md">deployed_code</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg leading-none">Creator Tools Pro</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary">3D Studio Suite</span>
+          </div>
+        </a>
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#home" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted">Home</a>
+          <a href="#downloader" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary dark:text-dark-primary">Downloader</a>
+          <a href="#tools" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted">Creator Tools</a>
+          <a href="#history" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted">History</a>
+          <a href="#profile" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted">Profile</a>
+        </nav>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="#login" class="hidden sm:inline-flex px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Login</span>
+          </a>
+          <a href="#signup" class="px-gutter-md py-gutter-sm rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Signup</span>
+          </a>
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle theme" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline">
+            <span class="material-symbols-outlined text-title-lg">contrast</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Platform Selector Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface shadow-md">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">YouTube Downloader</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Facebook</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">TikTok</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Instagram</span>
+          </button>
+        </div>
+
+        <!-- Preview State Switcher -->
+        <div class="flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-elevated dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline">
+          <button type="button" onclick="setResultState(&#39;result-ready&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <span class="font-label text-label-sm">Result</span>
+          </button>
+          <button type="button" onclick="setResultState(&#39;result-success&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm">
+            <span class="font-label text-label-sm">Success</span>
+          </button>
+          <button type="button" onclick="setResultState(&#39;result-loading&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm">
+            <span class="font-label text-label-sm">Loading</span>
+          </button>
+          <button type="button" onclick="setResultState(&#39;result-error&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm">
+            <span class="font-label text-label-sm">Invalid Link</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- URL Input Bar -->
+      <div class="p-gutter-md rounded-lg bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline shadow-xl flex flex-col sm:flex-row gap-gutter-sm">
+        <input type="url" value="https://www.youtube.com/watch?v=neo-tokyo-8k-hdr" class="flex-1 px-gutter-md py-gutter-md rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-mono text-mono-md">
+        <button type="button" class="px-gutter-lg py-gutter-md rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface shadow-lg">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Analyze Link</span>
+        </button>
+      </div>
+
+      <!-- STATE 1: Download Result Ready -->
+      <section id="result-ready" class="p-gutter-xl rounded-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div class="relative rounded-lg overflow-hidden border border-light-outline-variant dark:border-dark-outline shadow-lg">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEvONZhY4lqiph2plY7tL_ZhRv8TV0_Evz5kOfx7-8AvrEOLSee8JGhLtS3yeLmid1hE6S3kuVZS3cFPPLVNHA7F2yuf4qRXObNnNTLK4LYTe4p7YbZMWEvA6OCXo0vtnos22Pj8nxNaYCZ7qY2dOOH2Tr6YmDTza5ceKiN67IHqbLLV8Q9TpMgb7PDmhYOK15mQ6FP7oWCX341Qt4_eDk5VP8XXtx3EhXM3amzLDVBPmPBvgFIBz6znoWrgGVfw" alt="Neo Tokyo 8K HDR Aerial Walkthrough thumbnail" class="w-full h-56 object-cover">
+            <span class="absolute bottom-3 right-3 px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface/90 text-dark-on-surface font-mono text-mono-md tabular-nums">12:48</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-error text-on-error font-label text-label-sm">
+              <span class="material-symbols-outlined text-label-lg">smart_display</span> YouTube Verified
+            </span>
+            <span class="font-label text-label-sm text-success flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-label-lg">verified_user</span> Authorized Download
+            </span>
+          </div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md">Neo Tokyo 2099 — 8K HDR Aerial Cinematics &amp; Soundscape</h1>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+          <!-- Format Selector (MP4 / MP3) -->
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">MP4 Video</span>
+            </button>
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">MP3 Audio (320kbps)</span>
+            </button>
+          </div>
+
+          <!-- Available Qualities Grid (Only available qualities shown) -->
+          <div>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg mb-gutter-sm">Select Available Quality</p>
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-gutter-sm">
+              <button type="button" class="p-gutter-sm rounded-md border-2 border-light-primary dark:border-dark-primary bg-light-primary-container/30 dark:bg-dark-primary-container/40 text-left">
+                <div class="font-headline text-title-lg">8K</div>
+                <div class="font-mono text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">1.84 GB</div>
+              </button>
+              <button type="button" class="p-gutter-sm rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-elevated dark:bg-dark-surface text-left">
+                <div class="font-headline text-title-lg">4K</div>
+                <div class="font-mono text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">842 MB</div>
+              </button>
+              <button type="button" class="p-gutter-sm rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-elevated dark:bg-dark-surface text-left">
+                <div class="font-headline text-title-lg">1440p</div>
+                <div class="font-mono text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">410 MB</div>
+              </button>
+              <button type="button" class="p-gutter-sm rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-elevated dark:bg-dark-surface text-left">
+                <div class="font-headline text-title-lg">1080p</div>
+                <div class="font-mono text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">248 MB</div>
+              </button>
+              <button type="button" class="p-gutter-sm rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-elevated dark:bg-dark-surface text-left">
+                <div class="font-headline text-title-lg">720p</div>
+                <div class="font-mono text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">126 MB</div>
+              </button>
+              <button type="button" class="p-gutter-sm rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-elevated dark:bg-dark-surface text-left">
+                <div class="font-headline text-title-lg">480p</div>
+                <div class="font-mono text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">74 MB</div>
+              </button>
+              <button type="button" class="p-gutter-sm rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-elevated dark:bg-dark-surface text-left">
+                <div class="font-headline text-title-lg">360p</div>
+                <div class="font-mono text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">42 MB</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Download Progress Bar -->
+          <div class="p-gutter-md rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Ready to stream · 8K MP4 (1.84 GB)</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary dark:text-dark-primary tabular-nums">100%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-outline-variant dark:bg-dark-outline overflow-hidden">
+              <div class="w-full h-full bg-gradient-to-r from-light-primary to-success dark:from-dark-primary dark:to-success"></div>
+            </div>
+          </div>
+
+          <button type="button" onclick="setResultState(&#39;result-success&#39;)" class="w-full py-gutter-md rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface shadow-xl flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg">download</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Download 8K MP4 (1.84 GB)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STATE 2: Download Success -->
+      <section id="result-success" hidden class="p-gutter-xl rounded-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-success shadow-2xl text-center flex flex-col items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-success text-on-success flex items-center justify-center shadow-lg">
+          <span class="material-symbols-outlined text-display-lg">check_circle</span>
+        </div>
+        <h2 class="font-headline text-headline-lg">Download Complete</h2>
+        <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Your authorized 8K MP4 file has been saved and logged to your Download History.</p>
+      </section>
+
+      <!-- STATE 3: Loading -->
+      <section id="result-loading" hidden class="p-gutter-xl rounded-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-light-outline-variant dark:border-dark-outline text-center flex flex-col items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-display-lg text-light-primary dark:text-dark-primary">progress_activity</span>
+        <h2 class="font-headline text-headline-md">Analyzing Video Streams...</h2>
+        <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Checking authorized formats and available resolutions from 144p to 8K.</p>
+      </section>
+
+      <!-- STATE 4: Invalid Link Error -->
+      <section id="result-error" hidden class="p-gutter-xl rounded-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 border border-error text-center flex flex-col items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-display-lg text-error">error</span>
+        <h2 class="font-headline text-headline-md">Invalid or Unsupported Link</h2>
+        <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Please paste a valid, public, authorized URL from YouTube, Facebook, TikTok, or Instagram.</p>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

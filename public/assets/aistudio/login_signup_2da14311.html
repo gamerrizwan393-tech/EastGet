@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login &amp; Signup — Creator Tools Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#FFBFF7',
+        'on-accent': '#3B0033',
+        'success': '#00E5A0',
+        'on-success': '#002114',
+        'error': '#FF5449',
+        'on-error': '#410002',
+        'warning': '#F59E0B',
+        'on-warning': '#1E1400',
+        'light-surface': '#FAF7FF',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-elevated': '#F3EDFF',
+        'light-on-surface': '#172033',
+        'light-on-surface-muted': '#5B5E65',
+        'light-primary': '#5B67E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5EAFF',
+        'light-on-primary-container': '#141D59',
+        'light-secondary': '#9A5FD9',
+        'light-on-secondary': '#111111',
+        'light-secondary-container': '#F6E5FF',
+        'light-on-secondary-container': '#2E0B4F',
+        'light-outline': '#D5CCE8',
+        'light-outline-variant': '#EAE3F7',
+        'dark-surface': '#080B1A',
+        'dark-surface-card': '#151A35',
+        'dark-surface-elevated': '#1E2448',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#B8B6D1',
+        'dark-primary': '#6FDDFC',
+        'dark-on-primary': '#001E2C',
+        'dark-primary-container': '#1E2A5E',
+        'dark-on-primary-container': '#D6F6FF',
+        'dark-secondary': '#B584E8',
+        'dark-on-secondary': '#1B0036',
+        'dark-secondary-container': '#361C5E',
+        'dark-on-secondary-container': '#F3E5FF',
+        'dark-outline': '#342E54',
+        'dark-outline-variant': '#221E3B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+  <script>
+    function toggleTheme() { document.documentElement.classList.toggle('dark'); }
+    function showAuthPanel(panelId) {
+      ['panel-login', 'panel-signup', 'panel-reset', 'panel-verify'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.hidden = (id !== panelId);
+      });
+    }
+    function togglePassword(inputId) {
+      var input = document.getElementById(inputId);
+      if (input) input.type = (input.type === 'password') ? 'text' : 'password';
+    }
+  </script>
+</head>
+<body class="min-h-[1024px] bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col justify-between p-page-margin" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Auth Header -->
+    <header class="max-w-5xl w-full mx-auto flex items-center justify-between">
+      <a href="#home" class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary shadow-lg flex items-center justify-center text-light-on-primary dark:text-dark-surface">
+          <span class="material-symbols-outlined text-headline-md">deployed_code</span>
+        </div>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg">Creator Tools Pro</span>
+      </a>
+      <button type="button" onclick="toggleTheme()" aria-label="Toggle theme" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline">
+        <span class="material-symbols-outlined text-title-lg">contrast</span>
+      </button>
+    </header>
+
+    <!-- Centered Auth Card -->
+    <main class="w-full max-w-md mx-auto my-gutter-xl">
+      <div class="p-gutter-xl rounded-xl bg-light-surface-card/90 dark:bg-dark-surface-card/85 backdrop-blur-xl border border-light-outline-variant dark:border-dark-outline shadow-2xl flex flex-col gap-gutter-lg">
+
+        <!-- Auth Mode Switcher -->
+        <div class="grid grid-cols-4 gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+          <button type="button" onclick="showAuthPanel(&#39;panel-login&#39;)" class="py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <span class="font-label text-label-sm">Login</span>
+          </button>
+          <button type="button" onclick="showAuthPanel(&#39;panel-signup&#39;)" class="py-gutter-xs rounded-sm">
+            <span class="font-label text-label-sm">Signup</span>
+          </button>
+          <button type="button" onclick="showAuthPanel(&#39;panel-reset&#39;)" class="py-gutter-xs rounded-sm">
+            <span class="font-label text-label-sm">Reset</span>
+          </button>
+          <button type="button" onclick="showAuthPanel(&#39;panel-verify&#39;)" class="py-gutter-xs rounded-sm">
+            <span class="font-label text-label-sm">Verify</span>
+          </button>
+        </div>
+
+        <!-- PANEL 1: Login -->
+        <section id="panel-login" class="flex flex-col gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md">Welcome Back</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Sign in to access your downloads, favorites, and 3D tools.</p>
+          </div>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Username or Email</span>
+            <input type="text" placeholder="maya.lin@studio.io" class="w-full px-gutter-md py-gutter-md rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-md">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Password</span>
+            <div class="relative flex items-center">
+              <input id="login-pass" type="password" value="••••••••••••" class="w-full pl-gutter-md pr-10 py-gutter-md rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-md">
+              <button type="button" onclick="togglePassword(&#39;login-pass&#39;)" aria-label="Show password" class="absolute right-3 text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                <span class="material-symbols-outlined text-title-lg">visibility</span>
+              </button>
+            </div>
+          </label>
+          <div class="flex items-center justify-between">
+            <label class="inline-flex items-center gap-gutter-sm">
+              <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md">Remember me</span>
+            </label>
+            <button type="button" onclick="showAuthPanel(&#39;panel-reset&#39;)" class="font-label text-label-sm text-light-primary dark:text-dark-primary">Forgot password?</button>
+          </div>
+          <button type="button" class="w-full py-gutter-md rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface shadow-lg">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Login to Studio</span>
+          </button>
+        </section>
+
+        <!-- PANEL 2: Signup -->
+        <section id="panel-signup" hidden class="flex flex-col gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Create Account</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Join Creator Tools Pro with your email—no Google login required.</p>
+          </div>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg">Full Name</span>
+            <input type="text" placeholder="Maya Lin" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg">Username</span>
+            <input type="text" placeholder="mayalin_3d" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg">Email</span>
+            <input type="email" placeholder="maya.lin@studio.io" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg">Password</span>
+            <input type="password" placeholder="Create strong password" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg">Confirm Password</span>
+            <input type="password" placeholder="Repeat password" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+          </label>
+          <button type="button" onclick="showAuthPanel(&#39;panel-verify&#39;)" class="w-full py-gutter-md rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface shadow-lg">
+            <span class="font-label text-label-lg">Create Account</span>
+          </button>
+        </section>
+
+        <!-- PANEL 3: Password Reset -->
+        <section id="panel-reset" hidden class="flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md">Reset Password</h2>
+          <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Enter your registered email to receive a 6-digit recovery link.</p>
+          <input type="email" placeholder="maya.lin@studio.io" class="w-full px-gutter-md py-gutter-md rounded-md bg-light-surface-elevated dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+          <button type="button" class="w-full py-gutter-md rounded-md bg-gradient-to-r from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-surface">
+            <span class="font-label text-label-lg">Send Reset Link</span>
+          </button>
+        </section>
+
+        <!-- PANEL 4: Email Verification -->
+        <section id="panel-verify" hidden class="flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-14 h-14 rounded-full bg-success text-on-success flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-lg">mark_email_read</span>
+          </div>
+          <h2 class="font-headline text-headline-md">Verify Your Email</h2>
+          <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">We sent a verification code to <span class="font-mono">maya.lin@studio.io</span>.</p>
+          <button type="button" onclick="showAuthPanel(&#39;panel-login&#39;)" class="w-full py-gutter-md rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <span class="font-label text-label-lg">Back to Login</span>
+          </button>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="text-center">
+      <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Protected by Creator Tools Pro Security</p>
+    </footer>
+  </div>
+
+
+</body></html>

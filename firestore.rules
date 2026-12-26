@@ -1,0 +1,334 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Reusable Security Primitives
+    // ------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerified() && request.auth.token.email == 'gamerrizwan393@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidShortString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidRequiredString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    // ------------------------------------------------------------------
+    // Validation Blueprints
+    // ------------------------------------------------------------------
+    function isValidAdminRecord(data, userId) {
+      return data.keys().hasAll(['userId', 'role', 'grantedAt']) &&
+        data.keys().hasOnly(['userId', 'role', 'grantedAt']) &&
+        data.userId == userId &&
+        isValidId(data.userId) &&
+        data.role in ['Super Admin', 'Admin', 'Moderator'] &&
+        data.grantedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'fullName', 'username', 'email', 'role', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'userId', 'fullName', 'username', 'email', 'bio', 'avatarUrl', 'coverUrl',
+          'joinDate', 'role', 'status', 'downloadsCount', 'conversionsCount',
+          'verified', 'favoriteToolIds', 'notifications', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId == userId &&
+        isValidId(data.userId) &&
+        isValidRequiredString(data.fullName, 100) &&
+        isValidRequiredString(data.username, 40) &&
+        isValidRequiredString(data.email, 160) &&
+        (!('bio' in data) || isValidShortString(data.bio, 500)) &&
+        (!('avatarUrl' in data) || isValidShortString(data.avatarUrl, 1024)) &&
+        (!('coverUrl' in data) || isValidShortString(data.coverUrl, 1024)) &&
+        (!('joinDate' in data) || isValidShortString(data.joinDate, 32)) &&
+        data.role in ['Super Admin', 'Admin', 'Moderator', 'User'] &&
+        data.status in ['Active', 'Suspended', 'Banned'] &&
+        (!('downloadsCount' in data) || (data.downloadsCount is number && data.downloadsCount >= 0)) &&
+        (!('conversionsCount' in data) || (data.conversionsCount is number && data.conversionsCount >= 0)) &&
+        (!('verified' in data) || data.verified is bool) &&
+        (!('favoriteToolIds' in data) || (data.favoriteToolIds is list && data.favoriteToolIds.size() <= 50 && (data.favoriteToolIds.size() == 0 || data.favoriteToolIds[0] is string))) &&
+        (!('notifications' in data) || data.notifications is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDownloadItem(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'platform', 'originalUrl', 'quality', 'format', 'favorite', 'saved', 'createdAt']) &&
+        data.keys().hasOnly([
+          'userId', 'title', 'platform', 'originalUrl', 'thumbnail', 'duration',
+          'quality', 'format', 'fileSize', 'dateTime', 'favorite', 'saved', 'createdAt'
+        ]) &&
+        data.userId == userId &&
+        isValidId(data.userId) &&
+        isValidRequiredString(data.title, 240) &&
+        data.platform in ['youtube', 'facebook', 'tiktok', 'instagram'] &&
+        isValidRequiredString(data.originalUrl, 1024) &&
+        (!('thumbnail' in data) || isValidShortString(data.thumbnail, 1024)) &&
+        (!('duration' in data) || isValidShortString(data.duration, 32)) &&
+        isValidRequiredString(data.quality, 32) &&
+        data.format in ['MP4', 'MP3'] &&
+        (!('fileSize' in data) || isValidShortString(data.fileSize, 32)) &&
+        (!('dateTime' in data) || isValidShortString(data.dateTime, 40)) &&
+        data.favorite is bool &&
+        data.saved is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdSlot(data) {
+      return data.keys().hasAll(['name', 'placement', 'device', 'enabled', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'name', 'placement', 'sizeLabel', 'device', 'enabled', 'headline',
+          'description', 'ctaLabel', 'ctaUrl', 'customCode', 'impressions', 'clicks', 'updatedAt'
+        ]) &&
+        isValidRequiredString(data.name, 120) &&
+        isValidRequiredString(data.placement, 40) &&
+        (!('sizeLabel' in data) || isValidShortString(data.sizeLabel, 80)) &&
+        data.device in ['all', 'desktop', 'mobile'] &&
+        data.enabled is bool &&
+        (!('headline' in data) || isValidShortString(data.headline, 160)) &&
+        (!('description' in data) || isValidShortString(data.description, 400)) &&
+        (!('ctaLabel' in data) || isValidShortString(data.ctaLabel, 60)) &&
+        (!('ctaUrl' in data) || isValidShortString(data.ctaUrl, 500)) &&
+        (!('customCode' in data) || isValidShortString(data.customCode, 4000)) &&
+        (!('impressions' in data) || (data.impressions is number && data.impressions >= 0)) &&
+        (!('clicks' in data) || (data.clicks is number && data.clicks >= 0)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCreatorTool(data) {
+      return data.keys().hasAll(['slug', 'name', 'category', 'enabled', 'order', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'slug', 'name', 'category', 'shortDesc', 'description', 'iconName',
+          'accentFrom', 'accentTo', 'enabled', 'order', 'acceptedTypes',
+          'acceptedLabel', 'outputLabel', 'usesCount', 'updatedAt'
+        ]) &&
+        isValidId(data.slug) &&
+        isValidRequiredString(data.name, 80) &&
+        data.category in ['video', 'image', 'document'] &&
+        (!('shortDesc' in data) || isValidShortString(data.shortDesc, 200)) &&
+        (!('description' in data) || isValidShortString(data.description, 600)) &&
+        (!('iconName' in data) || isValidShortString(data.iconName, 40)) &&
+        (!('accentFrom' in data) || isValidShortString(data.accentFrom, 20)) &&
+        (!('accentTo' in data) || isValidShortString(data.accentTo, 20)) &&
+        data.enabled is bool &&
+        data.order is number &&
+        (!('acceptedTypes' in data) || isValidShortString(data.acceptedTypes, 80)) &&
+        (!('acceptedLabel' in data) || isValidShortString(data.acceptedLabel, 100)) &&
+        (!('outputLabel' in data) || isValidShortString(data.outputLabel, 100)) &&
+        (!('usesCount' in data) || (data.usesCount is number && data.usesCount >= 0)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlatformConfig(data) {
+      return data.keys().hasAll(['name', 'enabled', 'dailyLimit', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'name', 'tagline', 'description', 'accentHex', 'secondaryHex',
+          'enabled', 'dailyLimit', 'maxQuality', 'formats', 'sampleUrls', 'domains', 'updatedAt'
+        ]) &&
+        isValidRequiredString(data.name, 60) &&
+        (!('tagline' in data) || isValidShortString(data.tagline, 100)) &&
+        (!('description' in data) || isValidShortString(data.description, 500)) &&
+        (!('accentHex' in data) || isValidShortString(data.accentHex, 20)) &&
+        (!('secondaryHex' in data) || isValidShortString(data.secondaryHex, 20)) &&
+        data.enabled is bool &&
+        data.dailyLimit is number && data.dailyLimit >= 0 &&
+        (!('maxQuality' in data) || isValidShortString(data.maxQuality, 16)) &&
+        (!('formats' in data) || (data.formats is list && data.formats.size() <= 10 && (data.formats.size() == 0 || data.formats[0] is string))) &&
+        (!('sampleUrls' in data) || (data.sampleUrls is list && data.sampleUrls.size() <= 10 && (data.sampleUrls.size() == 0 || data.sampleUrls[0] is string))) &&
+        (!('domains' in data) || (data.domains is list && data.domains.size() <= 20 && (data.domains.size() == 0 || data.domains[0] is string))) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'message', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'email', 'subject', 'message', 'createdAt']) &&
+        isValidRequiredString(data.name, 100) &&
+        isValidRequiredString(data.email, 160) &&
+        (!('subject' in data) || isValidShortString(data.subject, 160)) &&
+        isValidRequiredString(data.message, 2000) &&
+        data.createdAt == request.time;
+    }
+
+    // ------------------------------------------------------------------
+    // Startup Connection Health Check (read-only single doc)
+    // ------------------------------------------------------------------
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Trusted Admins Registry
+    // ------------------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdminRecord(incoming(), userId) && incoming().grantedAt == request.time;
+      allow update: if isAdmin() && isValidId(userId) && isValidAdminRecord(incoming(), userId) && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'grantedAt']) && incoming().grantedAt == request.time;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // ------------------------------------------------------------------
+    // User Profiles (PII isolated to owner & admin)
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().role == 'User' &&
+            incoming().status == 'Active'
+          )
+        );
+
+      allow update: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status &&
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'username', 'email', 'bio', 'avatarUrl', 'coverUrl', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['favoriteToolIds', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['notifications', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['downloadsCount', 'conversionsCount', 'updatedAt'])
+            )
+          )
+        );
+
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Per-user Download History Subcollection (Master Gate)
+      match /downloads/{downloadId} {
+        allow get: if isValidId(userId) && isValidId(downloadId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && ((isOwner(userId) && resource.data.userId == request.auth.uid) || isAdmin());
+
+        allow create: if isSignedIn() && isValidId(userId) && isValidId(downloadId) &&
+          (isOwner(userId) || isAdmin()) &&
+          isValidDownloadItem(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isSignedIn() && isValidId(userId) && isValidId(downloadId) &&
+          (isOwner(userId) || isAdmin()) &&
+          isValidDownloadItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'saved']);
+
+        allow delete: if isValidId(userId) && isValidId(downloadId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Public Site Config (Website, Theme, Content) — Admin Writes Only
+    // ------------------------------------------------------------------
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(configId) &&
+        incoming().keys().size() <= 30 &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // ------------------------------------------------------------------
+    // Advertisement Slots — Public Read, Admin Writes
+    // ------------------------------------------------------------------
+    match /ads/{adId} {
+      allow get: if isValidId(adId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(adId) && isValidAdSlot(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(adId);
+    }
+
+    // ------------------------------------------------------------------
+    // Creator Tools Catalog — Public Read, Admin Writes
+    // ------------------------------------------------------------------
+    match /tools/{toolId} {
+      allow get: if isValidId(toolId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(toolId) && isValidCreatorTool(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(toolId);
+    }
+
+    // ------------------------------------------------------------------
+    // Downloader Platforms Config — Public Read, Admin Writes
+    // ------------------------------------------------------------------
+    match /platforms/{platformId} {
+      allow get: if isValidId(platformId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(platformId) && isValidPlatformConfig(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(platformId);
+    }
+
+    // ------------------------------------------------------------------
+    // Admin-Only System Config, Logs & Role Permissions
+    // ------------------------------------------------------------------
+    match /systemConfig/{configId} {
+      allow get: if isAdmin() && isValidId(configId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(configId) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // ------------------------------------------------------------------
+    // Public Contact Submissions — Write Only for Guests, Read for Admins
+    // ------------------------------------------------------------------
+    match /contactMessages/{messageId} {
+      allow create: if isValidId(messageId) && isValidContactMessage(incoming());
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+  }
+}
