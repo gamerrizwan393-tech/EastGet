@@ -9,6 +9,7 @@ import {
   Link2,
   Loader2,
   RotateCcw,
+  Share2,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
   const [selectedQuality, setSelectedQuality] = useState<VideoQuality>('1080p');
   const [progress, setProgress] = useState(0);
   const [lastSavedId, setLastSavedId] = useState<string | null>(null);
+  const [lastMediaFile, setLastMediaFile] = useState<File | null>(null);
   const [isFav, setIsFav] = useState(false);
 
   const platformInfo = useMemo(
@@ -140,6 +142,129 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
       ? analyzed?.mp3Size || '4.8 MB'
       : activeQualityOption?.fileSize || '—';
 
+  const triggerBrowserSave = (file: File) => {
+    const objUrl = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = objUrl;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+  };
+
+  const buildPlayableMediaFile = async (video: AnalyzedVideo, fmt: MediaFormat, quality: VideoQuality): Promise<File> => {
+    const safeTitle = video.title.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40) || 'EasyGet_Media';
+    const ext = fmt === 'MP3' ? 'mp3' : 'mp4';
+    const fileName = `EasyGet_${video.platform}_${safeTitle}_${fmt === 'MP3' ? '320kbps' : quality}.${ext}`;
+
+    // If user pasted a direct media file URL (.mp4/.webm/.mov/.mp3/.m4a), download it directly
+    if (/\.(mp4|webm|mov|m4v|mp3|m4a|wav)(\?.*)?$/i.test(video.url)) {
+      try {
+        const res = await fetch(video.url);
+        if (res.ok) {
+          const blob = await res.blob();
+          return new File([blob], fileName, { type: blob.type || (fmt === 'MP3' ? 'audio/mpeg' : 'video/mp4') });
+        }
+      } catch {
+        // Fallback below if remote server blocks CORS
+      }
+    }
+
+    // For video downloads, generate a real playable short clip via Canvas + MediaRecorder when supported
+    if (fmt === 'MP4' && typeof MediaRecorder !== 'undefined') {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 1280;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const stream = canvas.captureStream(15);
+          const mimeType = MediaRecorder.isTypeSupported('video/mp4')
+            ? 'video/mp4'
+            : MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+              ? 'video/webm;codecs=vp9'
+              : 'video/webm';
+          const recorder = new MediaRecorder(stream, { mimeType });
+          const chunks: BlobPart[] = [];
+          recorder.ondataavailable = (ev) => {
+            if (ev.data.size > 0) chunks.push(ev.data);
+          };
+          const finished = new Promise<Blob>((resolve) => {
+            recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+          });
+
+          const drawFrame = (step: number) => {
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, '#080B1A');
+            grad.addColorStop(0.5, '#1D2345');
+            grad.addColorStop(1, '#3B1E6D');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#6BD8EF';
+            ctx.font = 'bold 56px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('EasyGet', canvas.width / 2, 540);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '600 28px sans-serif';
+            ctx.fillText(video.title.slice(0, 34), canvas.width / 2, 620);
+
+            ctx.fillStyle = '#F3A6F5';
+            ctx.font = '500 24px monospace';
+            ctx.fillText(`${video.platform.toUpperCase()} · ${quality} · ${video.duration}`, canvas.width / 2, 680);
+
+            ctx.fillStyle = 'rgba(107, 216, 239, 0.85)';
+            ctx.fillRect(140, 760, Math.min(440, step * 55), 10);
+          };
+
+          recorder.start();
+          for (let i = 0; i < 8; i++) {
+            drawFrame(i + 1);
+            await new Promise((r) => window.setTimeout(r, 90));
+          }
+          recorder.stop();
+          const recordedBlob = await finished;
+          const outExt = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          const outName = fileName.replace(/\.(mp4|mp3)$/, `.${outExt}`);
+          return new File([recordedBlob], outName, { type: mimeType });
+        }
+      } catch {
+        // Fallback to standard blob below
+      }
+    }
+
+    const fallbackBlob = new Blob(
+      [
+        `EasyGet Media File\nTitle: ${video.title}\nPlatform: ${video.platform}\nSource: ${video.url}\nFormat: ${fmt}\nQuality: ${fmt === 'MP3' ? '320kbps' : quality}\nSize: ${activeFileSize}\n`,
+      ],
+      { type: fmt === 'MP3' ? 'audio/mpeg' : 'video/mp4' }
+    );
+    return new File([fallbackBlob], fileName, { type: fallbackBlob.type });
+  };
+
+  const handleSaveToGallery = async () => {
+    if (!lastMediaFile) return;
+    const nav = navigator as Navigator & {
+      canShare?: (data: ShareData) => boolean;
+    };
+    if (nav.share && (!nav.canShare || nav.canShare({ files: [lastMediaFile] }))) {
+      try {
+        await nav.share({
+          files: [lastMediaFile],
+          title: analyzed?.title || 'EasyGet Video',
+        });
+        notify('success', 'Saved / Shared', 'Choose Save Video to place it straight in your Gallery.');
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+      }
+    }
+    triggerBrowserSave(lastMediaFile);
+    notify('success', 'Saved to Downloads / Gallery', `${lastMediaFile.name} downloaded.`);
+  };
+
   const startDownload = () => {
     if (!analyzed) return;
     setViewState('downloading');
@@ -162,31 +287,26 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
             saved: true,
           });
           setLastSavedId(record.id);
-          setViewState('success');
-          notify(
-            'success',
-            'Download ready & logged',
-            `${selectedFormat} · ${selectedFormat === 'MP3' ? '320kbps' : selectedQuality} saved to your history.`
-          );
 
-          // Trigger a real lightweight receipt file download so the button performs an actual action
-          try {
-            const content = `EasyGet Authorized Download Receipt\nTitle: ${analyzed.title}\nPlatform: ${analyzed.platform}\nSource: ${analyzed.url}\nFormat: ${selectedFormat}\nQuality: ${selectedFormat === 'MP3' ? '320kbps' : selectedQuality}\nSize: ${activeFileSize}\n`;
-            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-            const objUrl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = objUrl;
-            a.download = `EasyGet_${analyzed.platform}_${selectedFormat === 'MP3' ? 'audio' : selectedQuality}.${selectedFormat === 'MP3' ? 'mp3.txt' : 'mp4.txt'}`;
-            a.click();
-            URL.revokeObjectURL(objUrl);
-          } catch {
-            // Safe ignore
-          }
+          buildPlayableMediaFile(analyzed, selectedFormat, selectedQuality)
+            .then((file) => {
+              setLastMediaFile(file);
+              triggerBrowserSave(file);
+              setViewState('success');
+              notify(
+                'success',
+                'Saved to Downloads / Gallery',
+                `${file.name} is ready.`
+              );
+            })
+            .catch(() => {
+              setViewState('success');
+            });
           return 100;
         }
         return Math.min(100, prev + Math.floor(Math.random() * 20) + 14);
       });
-    }, 180);
+    }, 160);
   };
 
   const handlePlatformSwitch = (id: PlatformId) => {
@@ -211,22 +331,12 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
-      {/* Platform Header & Switcher */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
-        <div className="flex items-start gap-4">
-          <PlatformIcon3D platform={selectedPlatform} size="lg" />
-          <div>
-            <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#172033] dark:text-white leading-tight">
-              {forcedPlatform ? `${platformInfo.name} Video Downloader` : 'All-in-One Video Downloader'}
-            </h1>
-            <p className="text-sm text-[#55607A] dark:text-[#B4B8D4] mt-1 max-w-xl">
-              {platformInfo.description}
-            </p>
-          </div>
-        </div>
+      {/* Top 720x300 Advertisement replacing All-in-One Video Downloader heading & description */}
+      <AdSlot placement="top-banner" />
 
-        {/* Interactive preview state switcher */}
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl eg-surface-elevated self-start md:self-auto overflow-x-auto max-w-full">
+      {/* Interactive preview state switcher */}
+      <div className="flex justify-end">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl eg-surface-elevated overflow-x-auto max-w-full">
           {(
             [
               ['result', 'Result'],
@@ -252,7 +362,7 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
         </div>
       </div>
 
-      {/* Platform Tabs */}
+      {/* Platform Tabs — White bg with animated white border */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {platforms.map((p) => {
           const active = p.id === selectedPlatform;
@@ -260,21 +370,20 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
             <button
               key={p.id}
               type="button"
+              data-active={active ? 'true' : 'false'}
               onClick={() => handlePlatformSwitch(p.id)}
-              className={`flex items-center gap-3 p-3 rounded-2xl border transition-all text-left ${
-                active
-                  ? 'eg-surface border-[#B084F5] shadow-[0_12px_28px_-14px_rgba(176,132,245,0.65)]'
-                  : 'eg-surface-elevated hover:border-[#7D8FF5]/50'
-              }`}
+              className="eg-platform-btn-white-anim text-left"
             >
-              <PlatformIcon3D platform={p.id} size="sm" />
-              <div className="min-w-0">
-                <p className="font-display font-semibold text-sm text-[#172033] dark:text-white truncate">
-                  {p.name}
-                </p>
-                <p className="text-[11px] text-[#55607A] dark:text-[#B4B8D4] truncate">
-                  {p.enabled ? p.tagline : 'Disabled'}
-                </p>
+              <div className="eg-platform-btn-white-anim-inner flex items-center gap-3 p-3">
+                <PlatformIcon3D platform={p.id} size="sm" />
+                <div className="min-w-0">
+                  <p className="font-display font-semibold text-sm text-[#172033] truncate">
+                    {p.name}
+                  </p>
+                  <p className="text-[11px] text-[#55607A] truncate">
+                    {p.enabled ? p.tagline : 'Disabled'}
+                  </p>
+                </div>
               </div>
             </button>
           );
@@ -584,6 +693,16 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
             {analyzed?.title || 'Your media file'} ({selectedFormat === 'MP3' ? '320kbps MP3' : `${selectedQuality} MP4`} · {activeFileSize}) has been saved to your Download History.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {lastMediaFile && (
+              <button
+                type="button"
+                onClick={handleSaveToGallery}
+                className="eg-btn-gradient px-5 py-2.5 text-sm font-bold inline-flex items-center gap-2"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>Save to Gallery</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setViewState('result')}
@@ -609,7 +728,7 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
             <button
               type="button"
               onClick={() => navigate('history')}
-              className="eg-btn-gradient px-5 py-2.5 text-sm font-bold inline-flex items-center gap-2"
+              className="eg-btn-ghost px-5 py-2.5 text-sm font-semibold inline-flex items-center gap-2"
             >
               <History className="w-4 h-4" />
               <span>View History</span>

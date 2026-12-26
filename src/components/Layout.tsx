@@ -66,7 +66,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const isAdminWorkspace = route === 'admin';
   const showMaintenanceGate = website.maintenanceMode && !isAdminAuthorized && route !== 'admin-login' && route !== 'maintenance';
 
-  const activeAnnouncement = content.announcements.find((a) => a.enabled);
+  const activeAnnouncement = content.announcements.find(
+    (a) => a.enabled && a.id !== 'ann_1' && !a.text.toLowerCase().includes('4 video downloader engines')
+  );
 
   return (
     <div className="min-h-screen flex flex-col">

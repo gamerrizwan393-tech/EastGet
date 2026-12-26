@@ -674,13 +674,13 @@ export const INITIAL_CONTENT: ContentSettings = {
     {
       id: 'ann_1',
       text: 'All 4 video downloader engines (YouTube, Facebook, TikTok, Instagram) now show only authorized available formats.',
-      enabled: true,
+      enabled: false,
       type: 'info',
     },
     {
       id: 'ann_2',
       text: 'Super Admin Theme Manager supports live pastel-neon color palette & typography customization.',
-      enabled: true,
+      enabled: false,
       type: 'promo',
     },
   ],

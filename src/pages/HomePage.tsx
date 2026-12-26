@@ -65,8 +65,7 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-10">
-      {/* Top 720x300 Advertisement Space */}
-      <AdSlot placement="top-banner" />
+      {/* Mobile Advertisement Space */}
       <AdSlot placement="mobile-banner" />
 
       {/* Main 12-col content + Desktop Sidebar Advertisement */}
@@ -86,37 +85,39 @@ export const HomePage: React.FC = () => {
                   {website.siteName}
                 </h1>
 
-                <p className="font-display font-semibold text-xl sm:text-2xl text-[#172033] dark:text-white leading-snug text-balance">
-                  {website.heroHeading}
-                </p>
-
-                <p className="text-sm sm:text-base text-[#55607A] dark:text-[#B4B8D4] leading-relaxed max-w-xl">
-                  {website.heroSubtitle}
-                </p>
-
-                {/* Platform quick icons */}
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  {platforms
-                    .filter((p) => p.enabled)
-                    .map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => goPlatform(p.id)}
-                        className="inline-flex items-center gap-2 pr-3 pl-1.5 py-1.5 rounded-2xl eg-surface-elevated hover:border-[#6BD8EF] transition-all hover:-translate-y-0.5 whitespace-nowrap shrink-0"
-                      >
-                        <PlatformIcon3D platform={p.id} size="sm" />
-                        <span className="text-xs font-semibold text-[#172033] dark:text-white">
-                          {p.name}
-                        </span>
-                      </button>
-                    ))}
+                {/* 720x300 Advertisement replacing All-in-One Video Downloader heading & description */}
+                <div className="w-full">
+                  <AdSlot placement="top-banner" />
                 </div>
               </div>
 
               <div className="md:col-span-5">
                 <HeroIllustration3D />
               </div>
+            </div>
+
+            {/* Platform buttons — exact same size as Downloader page, white bg with animated white border */}
+            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {platforms.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => goPlatform(p.id)}
+                  className="eg-platform-btn-white-anim text-left"
+                >
+                  <div className="eg-platform-btn-white-anim-inner flex items-center gap-3 p-3">
+                    <PlatformIcon3D platform={p.id} size="sm" />
+                    <div className="min-w-0">
+                      <p className="font-display font-semibold text-sm text-[#172033] truncate">
+                        {p.name}
+                      </p>
+                      <p className="text-[11px] text-[#55607A] truncate">
+                        {p.enabled ? p.tagline : 'Disabled'}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              ))}
             </div>
 
             {/* Large URL Input Box */}
