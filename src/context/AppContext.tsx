@@ -323,7 +323,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAuthReady(true);
       if (!fbUser) return;
 
-      const isBootstrap = Boolean(fbUser.emailVerified && fbUser.email === BOOTSTRAP_ADMIN_EMAIL);
+      const isBootstrap = Boolean(fbUser.emailVerified && fbUser.email?.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase());
       const baseEmail = (fbUser.email || 'creator@easyget.app').toLowerCase();
       const baseUsername =
         baseEmail.split('@')[0].replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 40) || 'creator';
@@ -486,29 +486,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const isBootstrapAdmin = useMemo(
-    () => Boolean(firebaseUser && firebaseUser.emailVerified && firebaseUser.email === BOOTSTRAP_ADMIN_EMAIL),
+    () =>
+      Boolean(
+        firebaseUser &&
+          firebaseUser.emailVerified &&
+          firebaseUser.email?.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase()
+      ),
     [firebaseUser]
   );
 
-  const isAdminAuthorized = useMemo(
-    () =>
-      Boolean(
-        isBootstrapAdmin ||
-          (currentUser &&
-            currentUser.status === 'Active' &&
-            (currentUser.role === 'Super Admin' || currentUser.role === 'Admin' || currentUser.role === 'Moderator'))
-      ),
-    [currentUser, isBootstrapAdmin]
-  );
+  // Admin panel is strictly visible and accessible only when logged in with the Firebase owner Gmail
+  const isAdminAuthorized = isBootstrapAdmin;
 
   const canSyncAdmin = useCallback(() => {
-    if (!auth.currentUser) return false;
-    if (auth.currentUser.emailVerified && auth.currentUser.email === BOOTSTRAP_ADMIN_EMAIL) return true;
-    const activeUser = stateRef.current.users.find((u) => u.id === auth.currentUser?.uid);
     return Boolean(
-      activeUser &&
-        activeUser.status === 'Active' &&
-        (activeUser.role === 'Super Admin' || activeUser.role === 'Admin' || activeUser.role === 'Moderator')
+      auth.currentUser &&
+        auth.currentUser.emailVerified &&
+        auth.currentUser.email?.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase()
     );
   }, []);
 
@@ -619,7 +613,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loginWithGoogle = useCallback(async () => {
     try {
       const fbUser = await signInWithGoogleFirebase();
-      const isBootstrap = Boolean(fbUser.emailVerified && fbUser.email === BOOTSTRAP_ADMIN_EMAIL);
+      const isBootstrap = Boolean(fbUser.emailVerified && fbUser.email?.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase());
       const email = (fbUser.email || '').toLowerCase();
       const username = email.split('@')[0].replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 40) || 'creator';
       const userObj: UserAccount = {
@@ -657,7 +651,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loginWithFirebaseEmail = useCallback(async (email: string, password: string) => {
     try {
       const fbUser = await signInEmailFirebase(email.trim(), password);
-      const isBootstrap = Boolean(fbUser.emailVerified && fbUser.email === BOOTSTRAP_ADMIN_EMAIL);
+      const isBootstrap = Boolean(fbUser.emailVerified && fbUser.email?.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase());
       const username = (fbUser.email || 'creator').split('@')[0];
       const userObj: UserAccount = {
         id: fbUser.uid,

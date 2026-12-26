@@ -18,6 +18,7 @@ import { useApp } from '../context/AppContext';
 import { COVER_PRESETS } from '../data/seedData';
 import type { AppRoute, ProfileTab } from '../types';
 import { PlatformIcon3D, SafeImage, ToolIcon3D } from '../components/BrandAndMedia';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 
 export const ProfilePage: React.FC<{ initialTab?: ProfileTab }> = ({ initialTab }) => {
   const {
@@ -251,6 +252,7 @@ export const ProfilePage: React.FC<{ initialTab?: ProfileTab }> = ({ initialTab 
           </div>
 
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <PWAInstallButton variant="panel" />
             {isAdminAuthorized && (
               <button
                 type="button"

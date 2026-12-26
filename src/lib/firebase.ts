@@ -162,7 +162,7 @@ export async function upsertUserProfileToCloud(
         username: (account.username || (fbUser.email || 'creator').split('@')[0]).replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 40) || 'creator',
         email: (fbUser.email || account.email).slice(0, 160),
         bio: (account.bio || '').slice(0, 500),
-        avatarUrl: safeRemoteUrl(account.avatarUrl, '/assets/aistudio/download_503670f1.jpeg'),
+        avatarUrl: safeRemoteUrl(account.avatarUrl, './assets/aistudio/download_503670f1.jpeg'),
         coverUrl: safeRemoteUrl(account.coverUrl, ''),
         joinDate: account.joinDate.slice(0, 32),
         role: isAdminFlag ? 'Super Admin' : 'User',

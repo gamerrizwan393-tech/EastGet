@@ -53,41 +53,33 @@ export const AuthPages: React.FC<{ mode: AuthMode }> = ({ mode }) => {
       setErrorMsg(res.error || 'Could not sign in with Google.');
       return;
     }
+    const isOwnerAdmin = Boolean(res.user?.verified && res.user?.role === 'Super Admin');
     if (mode === 'admin-login') {
-      if (
-        res.user?.role === 'Super Admin' ||
-        res.user?.role === 'Admin' ||
-        res.user?.role === 'Moderator'
-      ) {
-        notify('success', 'Admin access granted', `Welcome back, ${res.user.fullName}.`);
+      if (isOwnerAdmin) {
+        notify('success', 'Admin access granted', `Welcome back, ${res.user?.fullName}.`);
         navigate('admin');
       } else {
-        setErrorMsg('This Google account does not have administrator permissions.');
+        setErrorMsg('This Google account is not the authorized Firebase owner account.');
       }
       return;
     }
-    notify('success', 'Signed in with Google', `Welcome, ${res.user?.fullName || 'creator'}!`);
+    if (isOwnerAdmin) {
+      notify('success', 'Admin signed in', 'Admin Panel is now unlocked for your account.');
+    } else {
+      notify('success', 'Signed in with Google', `Welcome, ${res.user?.fullName || 'creator'}!`);
+    }
     navigate('profile');
   };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    if (mode === 'admin-login') {
+      setErrorMsg('Use Continue with Google using the authorized Firebase owner Gmail.');
+      return;
+    }
     const localRes = login(identifier, password);
     if (localRes.ok) {
-      if (mode === 'admin-login') {
-        if (
-          localRes.user?.role === 'Super Admin' ||
-          localRes.user?.role === 'Admin' ||
-          localRes.user?.role === 'Moderator'
-        ) {
-          notify('success', 'Admin access granted', `Welcome back, ${localRes.user.fullName}.`);
-          navigate('admin');
-        } else {
-          setErrorMsg('This account does not have administrator permissions.');
-        }
-        return;
-      }
       notify('success', 'Welcome back', `Signed in as ${localRes.user?.fullName}.`);
       navigate('profile');
       return;
@@ -99,7 +91,7 @@ export const AuthPages: React.FC<{ mode: AuthMode }> = ({ mode }) => {
       setBusy(false);
       if (fbRes.ok) {
         notify('success', 'Welcome back', `Signed in as ${fbRes.user?.fullName}.`);
-        navigate(mode === 'admin-login' ? 'admin' : 'profile');
+        navigate('profile');
         return;
       }
     }
@@ -194,7 +186,7 @@ export const AuthPages: React.FC<{ mode: AuthMode }> = ({ mode }) => {
             {mode === 'signup' && 'Register with email to save downloads, favorites, and creator settings.'}
             {mode === 'forgot-password' && 'Enter your registered email to receive a password recovery code.'}
             {mode === 'verify-email' && `Enter the 6-digit code sent to ${pendingVerifyEmail || 'your email address'}.`}
-            {mode === 'admin-login' && 'Authorized administrators only. Super Admin, Admin, or Moderator roles.'}
+            {mode === 'admin-login' && 'Sign in with the Firebase owner Google account to unlock the Admin Panel.'}
           </p>
         </div>
 
@@ -234,18 +226,42 @@ export const AuthPages: React.FC<{ mode: AuthMode }> = ({ mode }) => {
             </div>
           )}
 
-          {/* LOGIN & ADMIN LOGIN */}
-          {(mode === 'login' || mode === 'admin-login') && (
-            <form onSubmit={handleLogin} className="flex flex-col gap-4">
-              {mode === 'admin-login' && (
-                <div className="p-3 rounded-xl bg-[#7D8FF5]/12 border border-[#7D8FF5]/30 flex items-start gap-2.5 text-xs text-[#172033] dark:text-[#E5E8FF]">
-                  <ShieldCheck className="w-4 h-4 text-[#6BD8EF] shrink-0 mt-0.5" />
-                  <div>
-                    Demo Super Admin: <span className="font-mono font-semibold">admin@easyget.app</span> / <span className="font-mono font-semibold">admin123</span>
-                  </div>
-                </div>
-              )}
+          {/* ADMIN LOGIN (Firebase Owner Google Account Only) */}
+          {mode === 'admin-login' && (
+            <div className="flex flex-col gap-4">
+              <div className="p-3.5 rounded-xl bg-[#7D8FF5]/12 border border-[#7D8FF5]/30 flex items-start gap-2.5 text-xs text-[#172033] dark:text-[#E5E8FF]">
+                <ShieldCheck className="w-4 h-4 text-[#6BD8EF] shrink-0 mt-0.5" />
+                <span>
+                  Admin access is strictly locked to the verified Google account that owns this Firebase project.
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleGoogleSignIn}
+                className="eg-btn-gradient h-12 text-sm font-bold inline-flex items-center justify-center gap-2.5 disabled:opacity-60"
+              >
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#ffffff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                  <path fill="#ffffff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                  <path fill="#ffffff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                  <path fill="#ffffff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                </svg>
+                <span>{busy ? 'Verifying...' : 'Continue with Google'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('home')}
+                className="eg-btn-ghost h-10 text-xs font-semibold"
+              >
+                Back to Home
+              </button>
+            </div>
+          )}
 
+          {/* REGULAR LOGIN */}
+          {mode === 'login' && (
+            <form onSubmit={handleLogin} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-semibold text-[#55607A] dark:text-[#B4B8D4]">
                   Username or Email
@@ -302,7 +318,7 @@ export const AuthPages: React.FC<{ mode: AuthMode }> = ({ mode }) => {
               </div>
 
               <button type="submit" disabled={busy} className="eg-btn-gradient h-12 text-sm font-bold mt-1 disabled:opacity-60">
-                {busy ? 'Signing in...' : mode === 'admin-login' ? 'Sign In to Admin Panel' : 'Login'}
+                {busy ? 'Signing in...' : 'Login'}
               </button>
 
               <div className="flex items-center gap-3 my-0.5">
@@ -326,18 +342,9 @@ export const AuthPages: React.FC<{ mode: AuthMode }> = ({ mode }) => {
                 <span>Continue with Google</span>
               </button>
 
-              {mode === 'login' && (
-                <div className="pt-2 border-t border-[#7D8FF5]/15 flex items-center justify-between text-xs text-[#55607A] dark:text-[#B4B8D4]">
-                  <span>Demo: <span className="font-mono">maya.lin@studio.io</span></span>
-                  <button
-                    type="button"
-                    onClick={() => navigate('admin-login')}
-                    className="font-semibold text-[#F3A6F5] hover:underline"
-                  >
-                    Admin Login
-                  </button>
-                </div>
-              )}
+              <div className="pt-2 border-t border-[#7D8FF5]/15 flex items-center justify-center text-xs text-[#55607A] dark:text-[#B4B8D4]">
+                <span>Demo: <span className="font-mono">maya.lin@studio.io</span></span>
+              </div>
             </form>
           )}
 

@@ -13,7 +13,7 @@ import type {
 } from '../types';
 
 export const EASYGET_ASSETS = {
-  logo: '/assets/aistudio/download_503670f1.jpeg',
+  logo: './assets/aistudio/download_503670f1.jpeg',
   heroIllustration:
     'https://lh3.googleusercontent.com/aida/ALJJyrB09-mpTft0HDGfy2pbjhkmMj6I61YCU_Wme_u91y0RS1pJ2tJAaH5lTsLOnHUBtPCWyjxFiPrr7Fm8DrJu7pDWNMqjGq-klqnVvhwgWQYyRvJohzID_9nKATKYvPrv9qwmEHOkILxFHmGEL6NAQhWvt558NsGCX8D5z8qBRvo326NUijAWWx9d2ecfq1JaFzClMwWGnifeb-VWcGXbp2qc-MsBeqSuAvsY6mPTGJ1vXrF1x8H__pHoyJxJ9g',
   studioPreview:

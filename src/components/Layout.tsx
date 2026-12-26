@@ -18,6 +18,8 @@ import {
 import { useApp } from '../context/AppContext';
 import type { AppRoute } from '../types';
 import { EasyGetLogo, SafeImage } from './BrandAndMedia';
+import { PWAInstallButton } from './PWAInstallButton';
+import { OfflineIndicator } from './OfflineIndicator';
 
 const NAV_ITEMS: { label: string; route: AppRoute; matchRoutes: AppRoute[] }[] = [
   { label: 'Home', route: 'home', matchRoutes: ['home'] },
@@ -223,6 +225,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 {darkMode ? <Sun className="w-4 h-4 text-[#F6BFF2]" /> : <Moon className="w-4 h-4 text-[#7D8FF5]" />}
               </button>
 
+              <PWAInstallButton variant="header" />
+
               {isAdminAuthorized && (
                 <button
                   type="button"
@@ -298,17 +302,20 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </button>
               ))}
               <div className="h-px bg-[#7D8FF5]/18 my-1" />
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigate(isAdminAuthorized ? 'admin' : 'admin-login');
-                    setMobileMenuOpen(false);
-                  }}
-                  className="eg-btn-ghost py-2.5 text-xs font-semibold text-center"
-                >
-                  Admin Panel
-                </button>
+              <PWAInstallButton variant="drawer" />
+              <div className={isAdminAuthorized ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'}>
+                {isAdminAuthorized && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate('admin');
+                      setMobileMenuOpen(false);
+                    }}
+                    className="eg-btn-ghost py-2.5 text-xs font-semibold text-center"
+                  >
+                    Admin Panel
+                  </button>
+                )}
                 {currentUser ? (
                   <button
                     type="button"
@@ -368,10 +375,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </p>
             <button
               type="button"
-              onClick={() => navigate('admin-login')}
+              onClick={() => navigate('login')}
               className="eg-btn-ghost px-5 py-2.5 text-sm font-semibold"
             >
-              Admin Access
+              Sign In
             </button>
           </div>
         ) : (
@@ -412,7 +419,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 <button type="button" onClick={() => navigate('history')} className="text-left text-xs text-[#55607A] dark:text-[#B4B8D4] hover:text-[#6BD8EF]">Download History</button>
                 <button type="button" onClick={() => navigate('favorites')} className="text-left text-xs text-[#55607A] dark:text-[#B4B8D4] hover:text-[#6BD8EF]">Favorites</button>
                 <button type="button" onClick={() => navigate('profile')} className="text-left text-xs text-[#55607A] dark:text-[#B4B8D4] hover:text-[#6BD8EF]">User Profile</button>
-                <button type="button" onClick={() => navigate(isAdminAuthorized ? 'admin' : 'admin-login')} className="text-left text-xs text-[#55607A] dark:text-[#B4B8D4] hover:text-[#F3A6F5]">Super Admin Panel</button>
+                {isAdminAuthorized && (
+                  <button type="button" onClick={() => navigate('admin')} className="text-left text-xs text-[#55607A] dark:text-[#B4B8D4] hover:text-[#F3A6F5]">Super Admin Panel</button>
+                )}
               </div>
 
               <div className="flex flex-col gap-2.5">
@@ -496,6 +505,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           })}
         </nav>
       )}
+      <OfflineIndicator />
     </div>
   );
 };

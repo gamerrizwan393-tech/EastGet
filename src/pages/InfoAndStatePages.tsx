@@ -312,10 +312,10 @@ export const MaintenancePage: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => navigate('admin-login')}
+            onClick={() => navigate('login')}
             className="eg-btn-ghost px-5 py-2.5 text-sm font-semibold"
           >
-            Admin Access
+            Sign In
           </button>
         </div>
       </div>

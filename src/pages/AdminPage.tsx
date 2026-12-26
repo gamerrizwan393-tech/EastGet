@@ -63,6 +63,7 @@ export const AdminPage: React.FC = () => {
   const {
     currentUser,
     isAdminAuthorized,
+    loginWithGoogle,
     adminSection,
     setAdminSection,
     darkMode,
@@ -119,17 +120,30 @@ export const AdminPage: React.FC = () => {
             <ShieldAlert className="w-8 h-8" />
           </div>
           <h1 className="font-display font-bold text-2xl text-[#172033] dark:text-white">
-            Authorized Access Only
+            Owner Access Only
           </h1>
           <p className="text-sm text-[#55607A] dark:text-[#B4B8D4]">
-            The EasyGet Super Admin panel is restricted to Super Admin, Admin, and Moderator accounts.
+            Sign in with the verified Google account that owns this Firebase project to open the Admin Panel.
           </p>
-          <div className="flex gap-3 pt-2">
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
             <button type="button" onClick={() => navigate('home')} className="eg-btn-ghost px-4 py-2.5 text-xs font-semibold">
               Return Home
             </button>
-            <button type="button" onClick={() => navigate('admin-login')} className="eg-btn-gradient px-5 py-2.5 text-xs font-bold">
-              Admin Login
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await loginWithGoogle();
+                if (!res.ok) {
+                  notify('error', 'Sign-in failed', res.error || 'Could not verify Google account.');
+                  return;
+                }
+                if (!(res.user?.verified && res.user?.role === 'Super Admin')) {
+                  notify('error', 'Access denied', 'This Google account is not authorized for the Admin Panel.');
+                }
+              }}
+              className="eg-btn-gradient px-5 py-2.5 text-xs font-bold"
+            >
+              Continue with Google
             </button>
           </div>
         </div>
