@@ -780,7 +780,7 @@ export const INITIAL_CONTENT: ContentSettings = {
 };
 
 export const INITIAL_SYSTEM_SETTINGS: SystemSettings = {
-  apiEndpoint: 'https://api.easyget.app/v2/media',
+  apiEndpoint: '',
   apiRateLimitPerMin: 120,
   maxUploadMb: 512,
   cdnEnabled: true,

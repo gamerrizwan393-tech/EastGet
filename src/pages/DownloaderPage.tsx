@@ -23,6 +23,10 @@ type DownloaderViewState = 'idle' | 'loading' | 'result' | 'downloading' | 'succ
 export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forcedPlatform }) => {
   const {
     platforms,
+    website,
+    system,
+    isAdminAuthorized,
+    setAdminSection,
     navigate,
     pendingDownloaderUrl,
     setPendingDownloaderUrl,
@@ -39,8 +43,40 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
   const [selectedQuality, setSelectedQuality] = useState<VideoQuality>('1080p');
   const [progress, setProgress] = useState(0);
   const [lastSavedId, setLastSavedId] = useState<string | null>(null);
-  const [lastMediaFile, setLastMediaFile] = useState<File | null>(null);
+  const [lastDownloadUrl, setLastDownloadUrl] = useState<string | null>(null);
+  const [lastDownloadName, setLastDownloadName] = useState<string>('EasyGet_Video.mp4');
+  const [lastErrorMessage, setLastErrorMessage] = useState<string>('');
   const [isFav, setIsFav] = useState(false);
+  const [apifyConfigured, setApifyConfigured] = useState(false);
+
+  const extractorApiUrl = useMemo(() => {
+    const raw =
+      website.extractorApiUrl ||
+      (system.apiEndpoint && system.apiEndpoint !== 'https://api.easyget.app/v2/media'
+        ? system.apiEndpoint
+        : '') ||
+      (import.meta.env.VITE_EXTRACTOR_API_URL as string | undefined) ||
+      '';
+    return raw.trim().replace(/\/+$/, '');
+  }, [website.extractorApiUrl, system.apiEndpoint]);
+
+  // Detect whether the server-side Apify proxy is configured (no secret ever sent to browser)
+  useEffect(() => {
+    let active = true;
+    fetch('/api/apify/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { configured?: boolean } | null) => {
+        if (active && data?.configured) {
+          setApifyConfigured(true);
+        }
+      })
+      .catch(() => {
+        // Static hosting (e.g. GitHub Pages) has no /api server routes
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const platformInfo = useMemo(
     () => platforms.find((p) => p.id === selectedPlatform) || platforms[0],
@@ -80,9 +116,46 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
     setProgress(0);
 
     window.setTimeout(() => {
+      const isDirectMedia = /\.(mp4|webm|mov|m4v|mp3|m4a|wav)(\?.*)?$/i.test(trimmed);
+      if (isDirectMedia && /^https?:\/\//i.test(trimmed)) {
+        const fileName = trimmed.split('/').pop()?.split('?')[0] || 'Direct_Media';
+        const isAudio = /\.(mp3|m4a|wav)(\?.*)?$/i.test(trimmed);
+        const directVideo: AnalyzedVideo = {
+          id: `direct_${Date.now()}`,
+          url: trimmed,
+          platform: targetPlatform || selectedPlatform,
+          title: decodeURIComponent(fileName).replace(/\.[a-z0-9]+$/i, ''),
+          channel: 'Direct Media URL',
+          duration: 'Direct',
+          thumbnail: '',
+          authorizedNote: 'Direct downloadable media link',
+          availableFormats: isAudio ? ['MP3'] : ['MP4', 'MP3'],
+          availableQualities: ['1080p'],
+          options: [
+            {
+              quality: '1080p',
+              label: 'Original',
+              fileSize: 'Source',
+              fps: 'Original',
+              codec: isAudio ? 'MP3' : 'H.264 / Original',
+              format: isAudio ? 'MP3' : 'MP4',
+            },
+          ],
+          mp3Size: 'Source',
+        };
+        setAnalyzed(directVideo);
+        setSelectedFormat(isAudio ? 'MP3' : 'MP4');
+        setSelectedQuality('1080p');
+        setLastErrorMessage('');
+        setIsFav(false);
+        setViewState('result');
+        return;
+      }
+
       const detected = detectPlatformFromUrl(trimmed);
       if (trimmed.toLowerCase().includes('error') || trimmed.toLowerCase().includes('fail')) {
         setAnalyzed(null);
+        setLastErrorMessage('Could not analyze this URL. Please try another authorized link.');
         setViewState('error');
         return;
       }
@@ -95,6 +168,7 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
       const platObj = platforms.find((p) => p.id === parsed.platform);
       if (platObj && !platObj.enabled) {
         setAnalyzed(null);
+        setLastErrorMessage(`${platObj.name} downloads are currently disabled by the admin.`);
         setViewState('error');
         notify('warning', `${platObj.name} temporarily disabled`, 'An administrator disabled downloads for this platform.');
         return;
@@ -107,9 +181,10 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
           ? '1080p'
           : parsed.availableQualities[parsed.availableQualities.length - 1]
       );
+      setLastErrorMessage('');
       setIsFav(false);
       setViewState('result');
-    }, 650);
+    }, 450);
   };
 
   const handlePaste = async () => {
@@ -142,171 +217,224 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
       ? analyzed?.mp3Size || '4.8 MB'
       : activeQualityOption?.fileSize || '—';
 
-  const triggerBrowserSave = (file: File) => {
-    const objUrl = URL.createObjectURL(file);
+  const triggerAnchorDownload = (href: string, fileName: string) => {
     const a = document.createElement('a');
-    a.href = objUrl;
-    a.download = file.name;
+    a.href = href;
+    a.download = fileName;
+    const isSameOriginOrBlob =
+      href.startsWith('/') || href.startsWith('./') || href.startsWith('blob:');
+    if (!isSameOriginOrBlob) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
     document.body.appendChild(a);
     a.click();
     a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
   };
 
-  const buildPlayableMediaFile = async (video: AnalyzedVideo, fmt: MediaFormat, quality: VideoQuality): Promise<File> => {
-    const safeTitle = video.title.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40) || 'EasyGet_Media';
-    const ext = fmt === 'MP3' ? 'mp3' : 'mp4';
-    const fileName = `EasyGet_${video.platform}_${safeTitle}_${fmt === 'MP3' ? '320kbps' : quality}.${ext}`;
+  const handleSaveToGallery = () => {
+    if (!lastDownloadUrl) return;
+    triggerAnchorDownload(lastDownloadUrl, lastDownloadName);
+    notify('info', 'Download started', 'Check your browser Downloads or Gallery folder.');
+  };
 
-    // If user pasted a direct media file URL (.mp4/.webm/.mov/.mp3/.m4a), download it directly
-    if (/\.(mp4|webm|mov|m4v|mp3|m4a|wav)(\?.*)?$/i.test(video.url)) {
+  const startDownload = async () => {
+    if (!analyzed) return;
+    setLastErrorMessage('');
+    const safeTitle = analyzed.title.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40) || 'EasyGet_Media';
+    const ext = selectedFormat === 'MP3' ? 'mp3' : 'mp4';
+    const fileName = `EasyGet_${analyzed.platform}_${safeTitle}_${selectedFormat === 'MP3' ? '320kbps' : selectedQuality}.${ext}`;
+    const isDirectMedia = /\.(mp4|webm|mov|m4v|mp3|m4a|wav)(\?.*)?$/i.test(analyzed.url);
+
+    // 1. Direct .mp4/.webm/.mov/.mp3 URL — trigger real download directly!
+    if (isDirectMedia) {
+      setViewState('downloading');
+      setProgress(45);
+      let finalHref = analyzed.url;
       try {
-        const res = await fetch(video.url);
+        const res = await fetch(analyzed.url);
         if (res.ok) {
           const blob = await res.blob();
-          return new File([blob], fileName, { type: blob.type || (fmt === 'MP3' ? 'audio/mpeg' : 'video/mp4') });
+          finalHref = URL.createObjectURL(blob);
         }
       } catch {
-        // Fallback below if remote server blocks CORS
+        // Cross-origin direct download fallback uses the original URL directly
       }
+      setProgress(100);
+      setLastDownloadUrl(finalHref);
+      setLastDownloadName(fileName);
+      const record = addDownloadRecord({
+        title: analyzed.title,
+        platform: analyzed.platform,
+        originalUrl: analyzed.url,
+        thumbnail: analyzed.thumbnail,
+        duration: analyzed.duration,
+        quality: selectedFormat === 'MP3' ? '320kbps' : selectedQuality,
+        format: selectedFormat,
+        fileSize: activeFileSize,
+        favorite: isFav,
+        saved: true,
+      });
+      setLastSavedId(record.id);
+      triggerAnchorDownload(finalHref, fileName);
+      setViewState('success');
+      notify('success', 'Real media download started', `Saving ${fileName} to Downloads / Gallery.`);
+      return;
     }
 
-    // For video downloads, generate a real playable short clip via Canvas + MediaRecorder when supported
-    if (fmt === 'MP4' && typeof MediaRecorder !== 'undefined') {
+    // 2. Social link (YouTube / Facebook / TikTok / Instagram) — try Apify server proxy first
+    let useApify = apifyConfigured;
+    if (!useApify) {
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 720;
-        canvas.height = 1280;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          const stream = canvas.captureStream(15);
-          const mimeType = MediaRecorder.isTypeSupported('video/mp4')
-            ? 'video/mp4'
-            : MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-              ? 'video/webm;codecs=vp9'
-              : 'video/webm';
-          const recorder = new MediaRecorder(stream, { mimeType });
-          const chunks: BlobPart[] = [];
-          recorder.ondataavailable = (ev) => {
-            if (ev.data.size > 0) chunks.push(ev.data);
-          };
-          const finished = new Promise<Blob>((resolve) => {
-            recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
-          });
-
-          const drawFrame = (step: number) => {
-            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-            grad.addColorStop(0, '#080B1A');
-            grad.addColorStop(0.5, '#1D2345');
-            grad.addColorStop(1, '#3B1E6D');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#6BD8EF';
-            ctx.font = 'bold 56px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('EasyGet', canvas.width / 2, 540);
-
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '600 28px sans-serif';
-            ctx.fillText(video.title.slice(0, 34), canvas.width / 2, 620);
-
-            ctx.fillStyle = '#F3A6F5';
-            ctx.font = '500 24px monospace';
-            ctx.fillText(`${video.platform.toUpperCase()} · ${quality} · ${video.duration}`, canvas.width / 2, 680);
-
-            ctx.fillStyle = 'rgba(107, 216, 239, 0.85)';
-            ctx.fillRect(140, 760, Math.min(440, step * 55), 10);
-          };
-
-          recorder.start();
-          for (let i = 0; i < 8; i++) {
-            drawFrame(i + 1);
-            await new Promise((r) => window.setTimeout(r, 90));
+        const statusResp = await fetch('/api/apify/status');
+        if (statusResp.ok) {
+          const statusData = (await statusResp.json()) as { configured?: boolean };
+          if (statusData.configured) {
+            useApify = true;
+            setApifyConfigured(true);
           }
-          recorder.stop();
-          const recordedBlob = await finished;
-          const outExt = mimeType.includes('mp4') ? 'mp4' : 'webm';
-          const outName = fileName.replace(/\.(mp4|mp3)$/, `.${outExt}`);
-          return new File([recordedBlob], outName, { type: mimeType });
         }
       } catch {
-        // Fallback to standard blob below
+        // Static hosting has no /api routes
       }
     }
 
-    const fallbackBlob = new Blob(
-      [
-        `EasyGet Media File\nTitle: ${video.title}\nPlatform: ${video.platform}\nSource: ${video.url}\nFormat: ${fmt}\nQuality: ${fmt === 'MP3' ? '320kbps' : quality}\nSize: ${activeFileSize}\n`,
-      ],
-      { type: fmt === 'MP3' ? 'audio/mpeg' : 'video/mp4' }
-    );
-    return new File([fallbackBlob], fileName, { type: fallbackBlob.type });
-  };
-
-  const handleSaveToGallery = async () => {
-    if (!lastMediaFile) return;
-    const nav = navigator as Navigator & {
-      canShare?: (data: ShareData) => boolean;
-    };
-    if (nav.share && (!nav.canShare || nav.canShare({ files: [lastMediaFile] }))) {
+    if (useApify) {
+      setViewState('downloading');
+      setProgress(22);
       try {
-        await nav.share({
-          files: [lastMediaFile],
-          title: analyzed?.title || 'EasyGet Video',
+        const resp = await fetch('/api/apify/download', {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            url: analyzed.url,
+            format: selectedFormat,
+            quality: selectedQuality,
+            op: selectedFormat === 'MP3' ? 'audio' : 'full',
+          }),
         });
-        notify('success', 'Saved / Shared', 'Choose Save Video to place it straight in your Gallery.');
+        setProgress(78);
+        const data = (await resp.json()) as {
+          ok?: boolean;
+          downloadUrl?: string;
+          fileName?: string;
+          bytes?: number;
+          error?: string;
+          meta?: { title?: string };
+        };
+        if (!resp.ok || !data.ok || !data.downloadUrl) {
+          throw new Error(data.error || `Apify download failed (HTTP ${resp.status}).`);
+        }
+
+        const outName = data.fileName || fileName;
+        const sizeLabel =
+          typeof data.bytes === 'number' && data.bytes > 0
+            ? `${(data.bytes / (1024 * 1024)).toFixed(1)} MB`
+            : activeFileSize;
+        setProgress(100);
+        setLastDownloadUrl(data.downloadUrl);
+        setLastDownloadName(outName);
+        const record = addDownloadRecord({
+          title: data.meta?.title || analyzed.title,
+          platform: analyzed.platform,
+          originalUrl: analyzed.url,
+          thumbnail: analyzed.thumbnail,
+          duration: analyzed.duration,
+          quality: selectedFormat === 'MP3' ? '320kbps' : selectedQuality,
+          format: selectedFormat,
+          fileSize: sizeLabel,
+          favorite: isFav,
+          saved: true,
+        });
+        setLastSavedId(record.id);
+        triggerAnchorDownload(data.downloadUrl, outName);
+        setViewState('success');
+        notify('success', 'Video ready', `Saving ${outName} to Downloads / Gallery.`);
         return;
       } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') return;
+        const msg = err instanceof Error ? err.message : 'Apify failed to process this video.';
+        setLastErrorMessage(msg);
+        setViewState('error');
+        notify('error', 'Download failed', msg);
+        return;
       }
     }
-    triggerBrowserSave(lastMediaFile);
-    notify('success', 'Saved to Downloads / Gallery', `${lastMediaFile.name} downloaded.`);
-  };
 
-  const startDownload = () => {
-    if (!analyzed) return;
+    // 3. Fallback: custom Extractor API (Cobalt / yt-dlp) configured for static hosting
+    if (!extractorApiUrl) {
+      setLastErrorMessage(
+        'Real YouTube, Facebook, TikTok & Instagram video downloads require either APIFY_API_TOKEN in AI Studio Settings → Secrets (for the built-in Apify video-downloader server route) or a backend Extractor API URL in Admin → System & Roles. Direct .mp4 / .mp3 links work immediately.'
+      );
+      setViewState('error');
+      notify('warning', 'Backend setup required', 'Add APIFY_API_TOKEN in Settings → Secrets or configure an Extractor API URL.');
+      return;
+    }
+
     setViewState('downloading');
-    setProgress(8);
-
-    const timer = window.setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          window.clearInterval(timer);
-          const record = addDownloadRecord({
-            title: analyzed.title,
-            platform: analyzed.platform,
-            originalUrl: analyzed.url,
-            thumbnail: analyzed.thumbnail,
-            duration: analyzed.duration,
-            quality: selectedFormat === 'MP3' ? '320kbps' : selectedQuality,
-            format: selectedFormat,
-            fileSize: activeFileSize,
-            favorite: isFav,
-            saved: true,
-          });
-          setLastSavedId(record.id);
-
-          buildPlayableMediaFile(analyzed, selectedFormat, selectedQuality)
-            .then((file) => {
-              setLastMediaFile(file);
-              triggerBrowserSave(file);
-              setViewState('success');
-              notify(
-                'success',
-                'Saved to Downloads / Gallery',
-                `${file.name} is ready.`
-              );
-            })
-            .catch(() => {
-              setViewState('success');
-            });
-          return 100;
-        }
-        return Math.min(100, prev + Math.floor(Math.random() * 20) + 14);
+    setProgress(28);
+    try {
+      const numericQuality = selectedQuality.replace(/[^0-9]/g, '') || '1080';
+      const resp = await fetch(extractorApiUrl, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url: analyzed.url,
+          videoQuality: selectedQuality === '4K' ? '2160' : selectedQuality === '8K' ? 'max' : numericQuality,
+          audioFormat: 'mp3',
+          audioBitrate: '320',
+          downloadMode: selectedFormat === 'MP3' ? 'audio' : 'auto',
+          filenameStyle: 'pretty',
+        }),
       });
-    }, 160);
+      setProgress(72);
+      const data = (await resp.json()) as {
+        status?: string;
+        url?: string;
+        downloadUrl?: string;
+        filename?: string;
+        error?: { code?: string } | string;
+      };
+      const resolvedUrl = data.url || data.downloadUrl;
+      if (!resp.ok || !resolvedUrl) {
+        const reason =
+          typeof data.error === 'string'
+            ? data.error
+            : data.error?.code || `Extractor returned status ${resp.status}.`;
+        throw new Error(reason);
+      }
+
+      const outName = data.filename || fileName;
+      setProgress(100);
+      setLastDownloadUrl(resolvedUrl);
+      setLastDownloadName(outName);
+      const record = addDownloadRecord({
+        title: analyzed.title,
+        platform: analyzed.platform,
+        originalUrl: analyzed.url,
+        thumbnail: analyzed.thumbnail,
+        duration: analyzed.duration,
+        quality: selectedFormat === 'MP3' ? '320kbps' : selectedQuality,
+        format: selectedFormat,
+        fileSize: activeFileSize,
+        favorite: isFav,
+        saved: true,
+      });
+      setLastSavedId(record.id);
+      triggerAnchorDownload(resolvedUrl, outName);
+      setViewState('success');
+      notify('success', 'Download started', `Saving ${outName} to Downloads / Gallery.`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Extractor API failed to return a media stream.';
+      setLastErrorMessage(msg);
+      setViewState('error');
+      notify('error', 'Download failed', msg);
+    }
   };
 
   const handlePlatformSwitch = (id: PlatformId) => {
@@ -693,14 +821,14 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
             {analyzed?.title || 'Your media file'} ({selectedFormat === 'MP3' ? '320kbps MP3' : `${selectedQuality} MP4`} · {activeFileSize}) has been saved to your Download History.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            {lastMediaFile && (
+            {lastDownloadUrl && (
               <button
                 type="button"
                 onClick={handleSaveToGallery}
                 className="eg-btn-gradient px-5 py-2.5 text-sm font-bold inline-flex items-center gap-2"
               >
                 <Share2 className="w-4 h-4" />
-                <span>Save to Gallery</span>
+                <span>Download / Save to Gallery</span>
               </button>
             )}
             <button
@@ -770,16 +898,29 @@ export const DownloaderPage: React.FC<{ forcedPlatform?: PlatformId }> = ({ forc
             <AlertCircle className="w-9 h-9" />
           </div>
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#172033] dark:text-white">
-            Unable to Fetch Authorized Stream
+            {!apifyConfigured && !extractorApiUrl ? 'Downloader Backend Not Connected' : 'Unable to Fetch Authorized Stream'}
           </h2>
-          <p className="text-sm text-[#55607A] dark:text-[#B4B8D4] max-w-md">
-            This video may be private, region-restricted, unavailable, or temporarily disabled in admin platform settings.
+          <p className="text-sm text-[#55607A] dark:text-[#B4B8D4] max-w-lg leading-relaxed">
+            {lastErrorMessage ||
+              'This video may be private, region-restricted, unavailable, or temporarily disabled in admin platform settings.'}
           </p>
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="flex flex-wrap justify-center gap-3 pt-1">
+            {isAdminAuthorized && !apifyConfigured && !extractorApiUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminSection('system');
+                  navigate('admin');
+                }}
+                className="eg-btn-gradient px-5 py-2.5 text-sm font-bold"
+              >
+                Configure Backend
+              </button>
+            )}
             <button
               type="button"
               onClick={() => runAnalyze(urlInput || platformInfo.sampleUrls[0], selectedPlatform)}
-              className="eg-btn-gradient px-5 py-2.5 text-sm font-bold"
+              className={isAdminAuthorized && !apifyConfigured && !extractorApiUrl ? 'eg-btn-ghost px-5 py-2.5 text-sm font-semibold' : 'eg-btn-gradient px-5 py-2.5 text-sm font-bold'}
             >
               Retry Analysis
             </button>

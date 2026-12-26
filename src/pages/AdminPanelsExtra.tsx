@@ -626,10 +626,45 @@ export const AdminContentPanel: React.FC = () => {
 };
 
 export const AdminSystemPanel: React.FC = () => {
-  const { system, updateSystem, exportBackupJson, importBackupJson, notify } = useApp();
-  const [endpoint, setEndpoint] = useState(system.apiEndpoint);
+  const { system, website, updateWebsite, updateSystem, exportBackupJson, importBackupJson, notify } = useApp();
+  const [endpoint, setEndpoint] = useState(website.extractorApiUrl || (system.apiEndpoint === 'https://api.easyget.app/v2/media' ? '' : system.apiEndpoint));
   const [rateLimit, setRateLimit] = useState(system.apiRateLimitPerMin);
   const [maxUpload, setMaxUpload] = useState(system.maxUploadMb);
+  const [apifyTesting, setApifyTesting] = useState(false);
+  const [apifyResult, setApifyResult] = useState<{ ok: boolean; message: string } | null>(null);
+
+  const handleTestApify = async () => {
+    setApifyTesting(true);
+    setApifyResult(null);
+    try {
+      const resp = await fetch('/api/apify/capabilities', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+      });
+      const data = (await resp.json()) as {
+        ok?: boolean;
+        runId?: string;
+        error?: string;
+        output?: { ops?: string[]; vcpus?: number };
+      };
+      if (!resp.ok || !data.ok) {
+        const msg = data.error || `Capabilities check failed (HTTP ${resp.status}).`;
+        setApifyResult({ ok: false, message: msg });
+        notify('warning', 'Apify check failed', msg);
+      } else {
+        const opsList = Array.isArray(data.output?.ops) ? data.output.ops.join(', ') : 'full, audio, resolve, window';
+        const msg = `Connected to andrew_babo/video-downloader (run ${data.runId || 'ok'}). Ops: ${opsList}.`;
+        setApifyResult({ ok: true, message: msg });
+        notify('success', 'Apify Actor ready', msg);
+      }
+    } catch {
+      const msg = 'Server route /api/apify/capabilities is unavailable on static hosting (GitHub Pages).';
+      setApifyResult({ ok: false, message: msg });
+      notify('warning', 'Server route unavailable', msg);
+    } finally {
+      setApifyTesting(false);
+    }
+  };
 
   const handleExport = () => {
     const json = exportBackupJson();
@@ -694,8 +729,18 @@ export const AdminSystemPanel: React.FC = () => {
             API & Limit Settings
           </h3>
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-[#55607A] dark:text-[#B4B8D4]">API Endpoint</span>
-            <input value={endpoint} onChange={(e) => setEndpoint(e.target.value)} className="eg-input h-10 px-3 font-mono text-xs" />
+            <span className="text-xs font-semibold text-[#55607A] dark:text-[#B4B8D4]">
+              Video Extractor API URL (Cobalt / yt-dlp backend)
+            </span>
+            <input
+              value={endpoint}
+              onChange={(e) => setEndpoint(e.target.value)}
+              placeholder="https://your-cobalt-or-ytdlp-server.example.com"
+              className="eg-input h-10 px-3 font-mono text-xs"
+            />
+            <span className="text-[11px] text-[#55607A] dark:text-[#B4B8D4]">
+              Required for real YouTube, Facebook, TikTok & Instagram downloads on GitHub Pages. Leave blank for direct .mp4/.mp3 URLs only.
+            </span>
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">
@@ -710,12 +755,14 @@ export const AdminSystemPanel: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              const cleaned = endpoint.trim();
+              updateWebsite({ extractorApiUrl: cleaned });
               updateSystem({
-                apiEndpoint: endpoint,
+                apiEndpoint: cleaned,
                 apiRateLimitPerMin: rateLimit,
                 maxUploadMb: maxUpload,
               });
-              notify('success', 'API settings saved');
+              notify('success', 'Extractor API saved', cleaned ? 'Live extraction enabled for all visitors.' : 'Cleared backend API URL.');
             }}
             className="eg-btn-gradient self-start px-5 py-2 text-xs font-bold"
           >
@@ -736,6 +783,33 @@ export const AdminSystemPanel: React.FC = () => {
                 </span>
               </div>
             ))}
+          </div>
+          <div className="mt-2 pt-4 border-t border-[#7D8FF5]/15 flex flex-col gap-2">
+            <p className="text-xs font-semibold text-[#172033] dark:text-white">
+              Apify Actor · andrew_babo/video-downloader
+            </p>
+            <p className="text-[11px] text-[#55607A] dark:text-[#B4B8D4] leading-relaxed">
+              Add <span className="font-mono">APIFY_API_TOKEN</span> in AI Studio Settings → Secrets (kept strictly on the server), then run the free capabilities check below.
+            </p>
+            <button
+              type="button"
+              disabled={apifyTesting}
+              onClick={handleTestApify}
+              className="eg-btn-gradient self-start px-4 py-2 text-xs font-bold disabled:opacity-60"
+            >
+              {apifyTesting ? 'Checking Actor...' : 'Test Capabilities'}
+            </button>
+            {apifyResult && (
+              <p
+                className={`text-[11px] rounded-xl px-3 py-2 ${
+                  apifyResult.ok
+                    ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300'
+                    : 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
+                }`}
+              >
+                {apifyResult.message}
+              </p>
+            )}
           </div>
         </div>
       </div>

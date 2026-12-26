@@ -204,6 +204,7 @@ export interface WebsiteSettings {
   seoDescription: string;
   maintenanceMode: boolean;
   maintenanceMessage: string;
+  extractorApiUrl?: string;
   socialLinks: {
     youtube: string;
     facebook: string;
